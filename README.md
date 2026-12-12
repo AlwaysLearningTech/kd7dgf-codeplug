@@ -1,6 +1,6 @@
 # kd7dgf-codeplug
 
-Western Washington DMR/analog codeplugs for the Anytone AT-D578UV II Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (branch `kd7dgf/0.3.11`).
+Western Washington DMR/analog codeplugs for the Anytone AT-D578UV II Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.1`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#100](https://github.com/mycodeplug/dzcb/pulls).
 
 ## Radios and outputs
 
@@ -9,32 +9,36 @@ Western Washington DMR/analog codeplugs for the Anytone AT-D578UV II Plus, AT-D8
 | AT-D578UV II Plus | 1.21 | `OUTPUT/Anytone/anytone/578_1_21/` (includes 1.25 m) |
 | AT-D878UVII Plus | 4.00 | `OUTPUT/Anytone/anytone/878_4_00/` (2 m / 70 cm only) |
 | AT-D890UV | 1.05 | `OUTPUT/Anytone/anytone/890_1_05/` (2 m / 70 cm only) |
-| OpenGD77 | — | `OUTPUT/OpenGD77/gb3gf/` and `OUTPUT/OpenGD77/dmrconfig/` |
+| OpenGD77 | — | `OUTPUT/OpenGD77/gb3gf/opengd77/` (CSV import) and `OUTPUT/OpenGD77/dmrconfig/` (`.conf` per radio) |
 
 Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (578: ContactTalkGroups, 890: DMRTalkGroups) CSVs. Talkgroups get State/Country/Remarks from Brandmeister when the Brandmeister talkgroup with that ID has a matching name. When region zones are built (see below), `GPSRoaming.CSV` is written too.
 
 ## Layout
 
 ```text
+.env.example              template for the git-ignored .env (RepeaterBook token and User-Agent)
+.github/workflows/        public build, encrypted full build, release upload
+tools/
+  get-full-codeplug.sh    download and decrypt the latest encrypted full build
 input/
   common/                 shared by every radio
     k7abd/                hand-maintained zones (K7ABD CSV)
-    prox.csv              RepeaterBook regions (local builds only)
+    prox.csv              RepeaterBook regions (only built with a token)
     order.csv             zone order; regions first so GPS Roaming indexes stay stable
     exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
     replacements.csv      name replacements (regex)
     scanlists.json        extra scan lists
-    recipe.py             build settings shared by both generators
+    recipe.py             shared build settings; adds 2m-Call, purges RepeaterBook data
   Anytone/generate.py     578 / 878 / 890
   OpenGD77/generate.py    GB3GF + dmrconfig
-  generate_all.py
+  generate_all.py         builds every radio; use this, not the per-radio scripts
 ```
 
 ## Zones
 
 | Zones | Source |
 | --- | --- |
-| R1 Seattle … R8 Spokane/NE | RepeaterBook, analog-capable, 8 non-overlapping regions (local builds only) |
+| R1 Seattle … R8 Spokane/NE | RepeaterBook, analog-capable, 8 non-overlapping regions (only in builds with a token) |
 | ACS Rptrs, ACS Simplex, ACS Regional, ACS Data | `Analog__W7ACS.csv`, from the ACS ICS-217A (2025-09-17) |
 | WW7MST | `Analog__WW7MST.csv` |
 | Seattle/*, Sea *, Bellevu/Cougar*, statewide sites | PNWDigital and SeattleDMR feeds |
@@ -54,16 +58,13 @@ pip install tox
 tox                              # or: python3 input/generate_all.py with dzcb installed
 ```
 
+GitHub Actions runs the public build (no regions) on every push and pull request, and attaches its ZIP to each published release. The encrypted full build is described below.
+
 ### RepeaterBook region zones
 
 RepeaterBook's export API needs an approved token (since 2026-03-31). Their terms don't allow redistributing the data, so the public build and release ZIPs leave the regions out. There are two ways to get a build with them.
 
-First, request API access at <https://www.repeaterbook.com/api/token_request.php>, create a personal token under <https://www.repeaterbook.com/user/api_apps.php>, and put it in a `.env` file. It is git-ignored; never commit it.
-
-```sh
-DZCB_REPEATERBOOK_TOKEN="rbuapp_..."
-DZCB_REPEATERBOOK_UA="kd7dgf-codeplug/1.0 (+https://github.com/AlwaysLearningTech/kd7dgf-codeplug; <your email>)"
-```
+First, request API access at <https://www.repeaterbook.com/api/token_request.php> (server/backend application), then create the token under <https://www.repeaterbook.com/user/api_apps.php>. Copy `.env.example` to `.env` and fill in the token and the User-Agent RepeaterBook approved; they must match exactly. `.env` is git-ignored; never commit it.
 
 **On GitHub, encrypted (no local setup beyond `gh` and `age`).** The `build-full` job builds everything with the regions, keeps its log out of the public console, encrypts the result to the owner's [age](https://age-encryption.org) key, and keeps the artifact for 1 day. It runs on every push to main, or on demand with `gh workflow run codeplugs.yml`. Its token is stored in the `repeaterbook` environment, which only main can use; the `AGE_RECIPIENT` variable there holds the public key.
 
@@ -92,7 +93,8 @@ Set these once in each radio's CPS. They live in Optional Settings, which dzcb d
 - Seattle DMR+ talkgroups and timeslots are placeholders (Local 9 TS2) until each trustee confirms: K7LFP, KF7BJI, K7SLB, N7QT, K7TGU, WA7VC, KC7Z.
 - W7WWI East Tiger 442.025 is left out. It collides with PNWDigital Seattle/Cap Hill 442.025 and is probably a stale RepeaterBook entry.
 - WW7MST: NW Hospital 444.825 and Tacoma General 443.675 are down. T44MST 224.68 isn't on MST's current page. Hospital simplex and ICS-205 channels come from the members site.
-- The RepeaterBook analog field name (`Analog Capable` vs `FM Analog`) has to be confirmed on the first authenticated pull. dzcb accepts either.
+- RepeaterBook API access requested 2026-12-12. The first authenticated run will confirm the analog field name (`Analog Capable` vs `FM Analog`; dzcb accepts either) and whether RepeaterBook accepts requests from GitHub's runners.
+- OpenGD77 CSV columns follow upstream dzcb and haven't been checked against a current OpenGD77 CPS export.
 
 ## Editing
 
