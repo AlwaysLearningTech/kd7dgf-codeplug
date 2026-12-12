@@ -76,6 +76,8 @@ The private key is `~/.config/age/key.txt` (`AGE_KEY` overrides it). Without the
 
 **Locally:** `set -a; . ./.env; set +a; tox`. Without the token the build logs a warning and skips the regions.
 
+Every build deletes the RepeaterBook API responses (dzcb's `repeaters_*.json` cache) and the intermediate files in `OUTPUT/*/cache/` when it finishes, so only the finished radio files are kept. RepeaterBook's terms limit retention to the build itself. `generate_all.py` purges once at the end, so the second radio's build reuses the first one's responses instead of requesting them again. The GitHub full build runs one at a time.
+
 Region data courtesy of RepeaterBook.com.
 
 ## CPS settings that aren't in the CSVs
