@@ -1,0 +1,4 @@
+Zone,Channel Name,Bandwidth,Power,RX Freq,TX Freq,CTCSS Decode,CTCSS Encode,TX Prohibit
+WW7MST,MST VAMC VHF,25K,High,146.9000,146.3000,Off,103.5,Off
+WW7MST,MST VAMC UHF,25K,High,443.5500,448.5500,Off,103.5,Off
+WW7MST,MST St Peter,25K,High,440.5500,445.5500,Off,103.5,Off

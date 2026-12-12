@@ -1,168 +1,91 @@
-# kd7dgf-OpenGD77-codeplug
+# kd7dgf-codeplug
 
-**Multi-radio DMR codeplug generator for Western Washington/Oregon**
+Western Washington DMR/analog codeplugs for the Anytone AT-D578UV II Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (branch `kd7dgf/0.3.11`).
 
-Generate customized DMR codeplugs for three radio variants from a variety of online sources using
-[dzcb (DMR Zone Channel Builder)](https://github.com/mycodeplug/dzcb).
+## Radios and outputs
 
-This project extends the upstream [example-codeplug](https://github.com/mycodeplug/example-codeplug) to support simultaneous generation of multiple radio formats with radio-specific optimizations.
+| Radio | CPS | Output |
+| --- | --- | --- |
+| AT-D578UV II Plus | 1.21 | `OUTPUT/Anytone/anytone/578_1_21/` (includes 1.25 m) |
+| AT-D878UVII Plus | 4.00 | `OUTPUT/Anytone/anytone/878_4_00/` (2 m / 70 cm only) |
+| AT-D890UV | 1.05 | `OUTPUT/Anytone/anytone/890_1_05/` (2 m / 70 cm only) |
+| OpenGD77 | — | `OUTPUT/OpenGD77/gb3gf/` and `OUTPUT/OpenGD77/dmrconfig/` |
 
-## Supported Radios
+Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (578: ContactTalkGroups, 890: DMRTalkGroups) CSVs. Talkgroups get State/Country/Remarks from Brandmeister when the Brandmeister talkgroup with that ID has a matching name. When region zones are built (see below), `GPSRoaming.CSV` is written too.
 
-This project generates codeplugs for three radio variants:
+## Layout
 
-### AT-D578UV_III_Plus
-- **Output Format**: Anytone CPS (Windows-only import)
-- **CPS Version**: 1.11
-- **Features**: Analog, Digital DMR repeaters, GMRS, simplex
-- **Status**: ✅ Fully supported (CPS import only, dmrconfig not supported upstream)
+```text
+input/
+  common/                 shared by every radio
+    k7abd/                hand-maintained zones (K7ABD CSV)
+    prox.csv              RepeaterBook regions (local builds only)
+    order.csv             zone order; regions first so GPS Roaming indexes stay stable
+    exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
+    replacements.csv      name replacements (regex)
+    scanlists.json        extra scan lists
+    recipe.py             build settings shared by both generators
+  Anytone/generate.py     578 / 878 / 890
+  OpenGD77/generate.py    GB3GF + dmrconfig
+  generate_all.py
+```
 
-### AT-D878UV_II_Plus
-- **Output Formats**: Anytone CPS + dmrconfig
-- **CPS Version**: 1.21 (Anytone), OpenRTX (dmrconfig)
-- **Features**: Analog, Digital DMR repeaters, GMRS, simplex, advanced features
-- **Status**: ✅ Fully supported (dual-format output)
+## Zones
 
-### OpenGD77
-- **Output Formats**: dmrconfig (recommended) + GB3GF CSV (experimental)
-- **Import Tools**: 
-  - [dmrconfig](https://github.com/OpenRTX/dmrconfig) (Linux/Mac, fully supported)
-  - GB3GF CSV: ⚠️ **Currently incompatible** - Format mismatch with OpenGD77's native CSV import
-- **Features**: Analog, Digital DMR repeaters, GMRS, simplex, GPS coordinates (in progress)
-- **Status**: ✅ dmrconfig fully supported | ⏳ GB3GF CSV format work in progress
+| Zones | Source |
+| --- | --- |
+| R1 Seattle … R8 Spokane/NE | RepeaterBook, analog-capable, 8 non-overlapping regions (local builds only) |
+| ACS Rptrs, ACS Simplex, ACS Regional, ACS Data | `Analog__W7ACS.csv`, from the ACS ICS-217A (2025-09-17) |
+| WW7MST | `Analog__WW7MST.csv` |
+| Seattle/*, Sea *, Bellevu/Cougar*, statewide sites | PNWDigital and SeattleDMR feeds |
+| Seattle DMR+ | `Digital-Others__Seattle-DMR-Extra.csv`, RepeaterBook DMR repeaters not in either feed |
+| I-5 North, I-5 South, I-90 East, US-2/97, I-82/395 | `Digital-Others__Corridors.csv`, PNWDigital sites in direction of travel |
+| Ham Simplex, NOAA Wx, Beachnet | `k7abd/` |
+| RX NIFOG/MA/NPS, RX Biz/Mar/GMRS, ACS GMRS | receive only (TX Prohibit On) |
 
-## Data Sources
+GMRS/FRS channels are receive only: these radios are not Part 95 certified.
 
-**Active Sources:**
-- **PNWDigital**: Live repeater network (https://pnwdigital.net)
-- **SeattleDMR**: Live repeater network (https://seattledmr.org)
-- **Repeaterbook Proximity**: Live repeater data from defined proximity zones (14 zones covering Washington/Oregon)
-- **Local K7ABD Files**: Manual zone/channel definitions
+`2m-Call 146.520` is the second channel of every analog zone that can transmit (regions included), so it is in those zones' scan lists. Zones where every channel is TX Prohibit (NOAA Wx, ACS GMRS and the RX zones) don't get it. `input/common/recipe.py` adds it at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
+
+## Building
+
+```bash
+pip install tox
+tox                              # or: python3 input/generate_all.py with dzcb installed
+```
+
+### RepeaterBook region zones
+
+RepeaterBook's export API needs an approved token (since 2026-03-31). Their terms don't allow redistributing the data, so the region zones are built **only on your machine**. CI builds and release ZIPs leave them out.
+
+1. Request API access at <https://www.repeaterbook.com/api/token_request.php>, then create a personal token under <https://www.repeaterbook.com/user/api_apps.php>.
+2. Put these in a `.env` file. It is git-ignored; never commit it.
+
+   ```sh
+   DZCB_REPEATERBOOK_TOKEN=rbuapp_...
+   DZCB_REPEATERBOOK_UA=kd7dgf-codeplug/1.0 (+https://github.com/AlwaysLearningTech/kd7dgf-codeplug; <your email>)
+   ```
+
+3. `set -a; . ./.env; set +a; tox`
+
+Without the token the build logs a warning and skips the regions. Region data courtesy of RepeaterBook.com.
+
+## CPS settings that aren't in the CSVs
+
+Set these once in each radio's CPS. They live in Optional Settings, which dzcb doesn't generate.
+
+- PNWDigital c-Bridge: Talker Alias **off**; Group Call Hang Time **1000 ms**. Repeater channels already use TX Permit *Same Color Code*.
+- GPS Roaming: after importing `GPSRoaming.CSV`, check that each point's zone and coordinates look right. The minute-field encoding is not yet confirmed against a CPS export.
+
+## Pending
+
+- Seattle DMR+ talkgroups and timeslots are placeholders (Local 9 TS2) until each trustee confirms: K7LFP, KF7BJI, K7SLB, N7QT, K7TGU, WA7VC, KC7Z.
+- W7WWI East Tiger 442.025 is left out. It collides with PNWDigital Seattle/Cap Hill 442.025 and is probably a stale RepeaterBook entry.
+- WW7MST: NW Hospital 444.825 and Tacoma General 443.675 are down. T44MST 224.68 isn't on MST's current page. Hospital simplex and ICS-205 channels come from the members site.
+- The RepeaterBook analog field name (`Analog Capable` vs `FM Analog`) has to be confirmed on the first authenticated pull. dzcb accepts either.
 
 ## Editing
 
-Create / edit codeplug source files under [`/input`](/input).
-
-This project uses **multiple subdirectories** under `/input` to generate **simultaneous codeplugs for three radios**:
-- `input/AT-D578UV_III_Plus/` → Anytone CPS format only
-- `input/AT-D878UV_II_Plus/` → Anytone CPS + dmrconfig formats
-- `input/OpenGD77/` → dmrconfig + GB3GF formats
-
-Each subdirectory contains:
-- [`generate.py`](./input/AT-D878UV_II_Plus/generate.py): Python script that builds the codeplug using dzcb API
-- [`k7abd/`](./input/AT-D878UV_II_Plus/k7abd/): Zone/channel definitions in K7ABD CSV format
-- [`order.csv`](./input/AT-D878UV_II_Plus/order.csv): Preferred zone/channel/contact order
-- [`exclude.csv`](./input/AT-D878UV_II_Plus/exclude.csv): Zone/channel/contact exclusions
-- [`replacements.csv`](./input/AT-D878UV_II_Plus/replacements.csv): Object name replacements (regex)
-- [`scanlists.json`](./input/AT-D878UV_II_Plus/scanlists.json): Additional scanlists
-- Radio-specific config template (e.g., `d878uv-default.conf` for dmrconfig)
-
-### See [dzcb README.md](https://github.com/mycodeplug/dzcb#dzcb) for more information on input file formats.
-
-## Generating
-
-### Local Build
-
-```bash
-# Install dependencies
-pip install tox
-
-# Build all three radio variants
-tox
-
-# Or run directly
-python3 input/generate_all.py
-```
-
-Generated codepl ugs will be in `OUTPUT/` subdirectories organized by radio:
-- `OUTPUT/AT-D578UV_III_Plus/anytone/` → Anytone CPS files
-- `OUTPUT/AT-D878UV_II_Plus/anytone/` → Anytone CPS files
-- `OUTPUT/AT-D878UV_II_Plus/dmrconfig/` → dmrconfig .conf file
-- `OUTPUT/OpenGD77/dmrconfig/` → dmrconfig .conf file
-- `OUTPUT/OpenGD77/gb3gf/` → GB3GF CSV files
-
-### GitHub Actions
-
-* [Fork this repo](../../fork)
-  * In the newly forked repo, click the ["Actions" tab](../../actions) and
-    enable Github Actions for your fork.
-* Customize codeplug input files in [`/input`](./input/) for each radio variant:
-  * Update zone/channel definitions in `k7abd/` subdirectories
-  * Adjust `order.csv`, `exclude.csv`, `replacements.csv` as needed
-  * Modify radio-specific config templates (`.conf` or `.json` files) with your Radio ID/Name
-  * Update `scanlists.json` for custom scan lists
-* Github [`codeplugs` workflow](.github/workflows/codeplugs.yml)
-  will automatically build all three radio codepl ugs when you push to main
-* When a [Release](../../releases) is published, the generated
-  codepl ugs will be hosted publicly with stable URLs
-
-### Requirements (Local Build)
-
-* Linux, macOS, or Windows
-* Python 3.8 or later
-* [tox](https://tox.readthedocs.io/en/latest/)
-
-See [dzcb WALKTHROUGH](https://github.com/mycodeplug/dzcb/blob/main/doc/WALKTHROUGH.md) for step-by-step instructions.
-
-## Known Issues
-
-### Repeaterbook Proximity (Re-enabled)
-
-Previously, the upstream dzcb 0.3.10 had a bug where Analog CSV files generated from Repeaterbook proximity searches were missing the required "Zone" column header, causing `KeyError: 'Zone'` during parsing.
-
-**Status**: ✅ **Fixed** - The root cause was UTF-8 Byte Order Mark (BOM) in K7ABD CSV files. After removing the BOM, repeaterbook proximity has been re-enabled.
-
-**Current Configuration**: All three radios now include repeaterbook data from Washington and Oregon within 50-mile radius of defined proximity points (Seattle, Tacoma).
-
-### OpenGD77 GB3GF CSV Format
-
-OpenGD77 now has native CSV import support built into the CPS, but the current dzcb GB3GF output format is **incompatible** with OpenGD77's import expectations.
-
-**Workarounds**: 
-1. Use the **dmrconfig output** for OpenGD77 on Linux/Mac (fully supported, recommended)
-2. Copy/paste rows from the GB3GF CSV files directly into OpenGD77 CPS as a temporary workaround
-
-### AT-D578UV dmrconfig Support
-
-The upstream dmrconfig tool doesn't recognize the AT-D578UV radio model.
-
-**Workaround**: AT-D578UV codepl ugs are generated in Anytone CPS format only. Import through Windows CPS software.
-
-## Best Practices
-
-### Editing CSV Files
-
-⚠️ **Important**: Always use **UTF-8 encoding WITHOUT BOM** when saving CSV files:
-
-- **VS Code**: File → Save with Encoding → UTF-8
-- **Excel**: Save As → CSV UTF-8
-- **LibreOffice**: Tools → Options → Load/Save → Default file format
-
-Editors like Notepad++ and Sublime Text add a UTF-8 BOM by default, which breaks dzcb's CSV parsing.
-
-### Zone and Channel Naming
-
-- Zone names **must be unique** across all CSV files
-- Channel names **can be identical** in different zones
-- Keep names under 20 characters for compatibility with all radio models
-
-### Testing
-
-Before pushing to production:
-
-```bash
-# Build locally
-python3 input/generate_all.py
-
-# Check for errors in logs
-tail -20 OUTPUT/*/dzcb.*.log
-
-# Verify all three radios produced output
-ls OUTPUT/AT-D578UV_III_Plus/anytone/
-ls OUTPUT/AT-D878UV_II_Plus/anytone/
-ls OUTPUT/AT-D878UV_II_Plus/dmrconfig/
-ls OUTPUT/OpenGD77/dmrconfig/
-ls OUTPUT/OpenGD77/gb3gf/
-```
-
-Then import into CPS/dmrconfig or GB3GF tool to validate.
+- Keep channel names to 16 characters or fewer; zone names must be unique across files. One zone per file, unless a single file holds every channel of the zones it uses.
+- Save CSVs as UTF-8 without a BOM.
+- File formats: [dzcb README](https://github.com/mycodeplug/dzcb#dzcb).

@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-
-# execute all generate.py files in subdirectories of this
-# scripts directory
-
+"""Run every radio's generate.py (input/*/generate.py)."""
 from pathlib import Path
 import subprocess
 import sys
 
 cp_dir = Path(__file__).parent
 
-for genpy in cp_dir.glob("**/generate.py"):
-    subprocess.check_call([sys.executable, genpy])
+for genpy in sorted(cp_dir.glob("*/generate.py")):
+    subprocess.check_call([sys.executable, str(genpy)])

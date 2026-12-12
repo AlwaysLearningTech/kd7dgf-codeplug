@@ -1,0 +1,119 @@
+"""
+Shared CodeplugRecipe for the Anytone and OpenGD77 builds.
+
+Adds the national 2 m calling channel to every analog zone, including the
+RepeaterBook region zones dzcb generates at build time.
+"""
+import csv
+from pathlib import Path
+
+from dzcb.recipe import CodeplugRecipe
+
+COMMON = Path(__file__).parent
+
+# Defined once in Analog__Ham_Simplex_Channels.csv and copied into every
+# other analog zone, so all zones share one channel memory
+CALL_SOURCE = "Analog__Ham_Simplex_Channels.csv"
+CALL_CHANNEL = "2m-Call 146.520"
+ZONE = "Zone"
+CHANNEL_NAME = "Channel Name"
+TX_PROHIBIT = "TX Prohibit"
+
+
+def _call_row(cache_dir):
+    with (Path(cache_dir) / CALL_SOURCE).open(newline="") as f:
+        for row in csv.DictReader(f):
+            if row[CHANNEL_NAME] == CALL_CHANNEL:
+                return row
+    raise ValueError("{} not found in {}".format(CALL_CHANNEL, CALL_SOURCE))
+
+
+def _all_radios(row):
+    """False for 1.25 m, which the 878 and 890 can't tune and drop."""
+    try:
+        rx = float(row["RX Freq"])
+    except (KeyError, ValueError):
+        return False
+    return not 219 <= rx <= 225
+
+
+def add_call_channel_to_analog_zones(cache_dir):
+    """
+    Insert the calling channel second in every analog zone that can transmit,
+    after the zone's first channel that every radio can tune (anything but
+    1.25 m).
+
+    Zones where every channel is TX Prohibit (NOAA Wx, GMRS and the other
+    receive-only zones) are left alone.
+
+    Second, not first: Anytone uses a zone's first channel as its default A/B
+    channel, and scan lists keep only their first 50 members, so position 2
+    keeps each zone's own default while staying inside the scan list.
+    """
+    call = _call_row(cache_dir)
+    for path in sorted(Path(cache_dir).glob("Analog__*.csv")):
+        with path.open(newline="") as f:
+            reader = csv.DictReader(f)
+            fieldnames = reader.fieldnames
+            rows = list(reader)
+        has_call = {r[ZONE] for r in rows if r[CHANNEL_NAME] == CALL_CHANNEL}
+        transmits = {
+            r[ZONE] for r in rows if (r.get(TX_PROHIBIT) or "").strip().lower() != "on"
+        }
+        # anchor after each zone's first channel every radio can tune; the
+        # 878 and 890 drop 1.25 m, which would leave the call channel first
+        anchors = {}
+        for ix, row in enumerate(rows):
+            zone = row[ZONE]
+            if zone in has_call or zone not in transmits:
+                continue
+            if zone not in anchors or (
+                not _all_radios(rows[anchors[zone]]) and _all_radios(row)
+            ):
+                anchors[zone] = ix
+        after = {ix: zone for zone, ix in anchors.items()}
+        out = []
+        for ix, row in enumerate(rows):
+            out.append(row)
+            if ix in after:
+                out.append(dict(call, **{ZONE: after[ix]}))
+        with path.open("w", newline="") as f:
+            csvw = csv.DictWriter(f, fieldnames, restval="", extrasaction="ignore")
+            csvw.writeheader()
+            csvw.writerows(out)
+
+
+class Recipe(CodeplugRecipe):
+    def source(self):
+        # dzcb never empties its cache, so K7ABD files from earlier builds
+        # (renamed zones, RepeaterBook regions) would leak into this one
+        for stale in Path(self.cache_dir).glob("*.csv"):
+            stale.unlink()
+        super().source()
+        add_call_channel_to_analog_zones(self.cache_dir)
+
+    def anytone(self):
+        # a build without RepeaterBook regions writes no GPSRoaming.CSV, so
+        # remove one left by an earlier build rather than ship stale points
+        for stale in Path(self.output_dir).glob("anytone/*/GPSRoaming.CSV"):
+            stale.unlink()
+        super().anytone()
+
+
+def recipe(**kwargs):
+    """CodeplugRecipe with the inputs both builds share."""
+    shared = dict(
+        source_pnwdigital=True,
+        source_seattledmr=True,
+        source_default_k7abd=False,
+        source_k7abd=[COMMON / "k7abd"],
+        source_repeaterbook_proximity=COMMON / "prox.csv",
+        repeaterbook_states=["washington", "oregon", "idaho"],
+        repeaterbook_name_format="{Callsign} {Nearest City} {Landmark}",
+        scanlists_json=COMMON / "scanlists.json",
+        exclude=COMMON / "exclude.csv",
+        order=COMMON / "order.csv",
+        replacements=COMMON / "replacements.csv",
+    )
+    shared.update(kwargs)
+    return Recipe(**shared)

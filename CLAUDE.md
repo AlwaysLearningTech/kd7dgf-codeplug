@@ -1,0 +1,24 @@
+# kd7dgf-codeplug
+
+Codeplug inputs for Anytone 578 (CPS 1.21), 878 (CPS 4.00), 890 (CPS 1.05) and OpenGD77, built by dzcb from the fork at `../dzcb` (branch `kd7dgf/0.3.11`, tag pinned in `tox.ini`).
+
+## Commands
+
+- Build: `OUTPUT=/tmp/codeplugs python3 input/generate_all.py` with dzcb installed (`pip install -e ../dzcb`), or `tox`.
+- Region zones need `DZCB_REPEATERBOOK_TOKEN` and `DZCB_REPEATERBOOK_UA` (from the git-ignored `.env`). Without them the build skips regions with a warning. That is the expected CI behavior, not a failure.
+- Check a build: `grep -E "WARNING|ERROR" OUTPUT/*/dzcb.*.log`.
+
+## Layout
+
+- `input/common/` is the only place to edit channel data; both `input/*/generate.py` read it.
+- `input/common/recipe.py` holds the shared `CodeplugRecipe` settings. At build time it clears the dzcb cache and inserts `2m-Call 146.520` (defined in `Analog__Ham_Simplex_Channels.csv`) as the second channel of every analog zone except all-TX-Prohibit zones (NOAA Wx, GMRS, RX), so never add that channel to other CSVs.
+- `k7abd/Analog__*.csv`, `Digital-Others__*.csv` and `Talkgroups__*.csv` are hand-maintained. PNWDigital and SeattleDMR zones come from the network feeds, so change those with `exclude.csv` / `order.csv` / `replacements.csv`, never by copying feed rows in.
+- `order.csv` pins `R1`–`R8` first. GPS Roaming points refer to zones by index, so never insert zones above them.
+
+## Rules
+
+- Verify against the real CPS exports in `~/Library/CloudStorage/OneDrive-Personal/Documents/Radio/Codeplugs/<radio>/` before changing anything format-related; don't guess CPS column names or values.
+- Never commit `.env`, tokens, `OUTPUT/`, or anything containing RepeaterBook data. RepeaterBook terms forbid redistribution, and the repo and its releases are public.
+- Don't invent talkgroups, timeslots or color codes for a repeater. Use the feed, RepeaterBook, or the trustee, and mark anything unconfirmed in the row's `Comment` column and the README's Pending list.
+- When a feed changes (new PNWDigital ZIP), check `order.csv` and `exclude.csv` patterns still match zone names: they are anchored, case-insensitive regexes (`re.match`).
+- Keep README.md in step with zone and layout changes.
