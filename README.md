@@ -45,7 +45,7 @@ input/
 
 GMRS/FRS channels are receive only: these radios are not Part 95 certified.
 
-`2m-Call 146.520` is the second channel of every analog zone (regions included), so it is in every zone's scan list. `input/common/recipe.py` adds it at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
+`2m-Call 146.520` is the second channel of every analog zone that can transmit (regions included), so it is in those zones' scan lists. Zones where every channel is TX Prohibit (NOAA Wx, ACS GMRS and the RX zones) don't get it. `input/common/recipe.py` adds it at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
 
 ## Building
 

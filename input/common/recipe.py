@@ -17,6 +17,7 @@ CALL_SOURCE = "Analog__Ham_Simplex_Channels.csv"
 CALL_CHANNEL = "2m-Call 146.520"
 ZONE = "Zone"
 CHANNEL_NAME = "Channel Name"
+TX_PROHIBIT = "TX Prohibit"
 
 
 def _call_row(cache_dir):
@@ -38,8 +39,12 @@ def _all_radios(row):
 
 def add_call_channel_to_analog_zones(cache_dir):
     """
-    Insert the calling channel second in every analog zone, after the zone's
-    first channel that every radio can tune (anything but 1.25 m).
+    Insert the calling channel second in every analog zone that can transmit,
+    after the zone's first channel that every radio can tune (anything but
+    1.25 m).
+
+    Zones where every channel is TX Prohibit (NOAA Wx, GMRS and the other
+    receive-only zones) are left alone.
 
     Second, not first: Anytone uses a zone's first channel as its default A/B
     channel, and scan lists keep only their first 50 members, so position 2
@@ -52,12 +57,15 @@ def add_call_channel_to_analog_zones(cache_dir):
             fieldnames = reader.fieldnames
             rows = list(reader)
         has_call = {r[ZONE] for r in rows if r[CHANNEL_NAME] == CALL_CHANNEL}
+        transmits = {
+            r[ZONE] for r in rows if (r.get(TX_PROHIBIT) or "").strip().lower() != "on"
+        }
         # anchor after each zone's first channel every radio can tune; the
         # 878 and 890 drop 1.25 m, which would leave the call channel first
         anchors = {}
         for ix, row in enumerate(rows):
             zone = row[ZONE]
-            if zone in has_call:
+            if zone in has_call or zone not in transmits:
                 continue
             if zone not in anchors or (
                 not _all_radios(rows[anchors[zone]]) and _all_radios(row)
