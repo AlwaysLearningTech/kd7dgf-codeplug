@@ -7,6 +7,7 @@ on:
   pull_request:
   release:
     types: [published]
+  workflow_dispatch:
 
 env:
   OUTPUT: /tmp/codeplugs
@@ -27,8 +28,8 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install tox
-      # No RepeaterBook token here on purpose: RepeaterBook data may not be
-      # redistributed, so region (prox) zones are only built locally.
+      # No RepeaterBook token here on purpose: this output is public, and
+      # RepeaterBook data may not be redistributed. See build-full.
       - name: Build Codeplugs
         run: tox
       - name: Archive Codeplugs
@@ -55,3 +56,108 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "${{ github.event.release.tag_name }}" /tmp/codeplugs.zip --clobber --repo "${{ github.repository }}"
+
+  # Full build including the RepeaterBook regions. Its output and log contain
+  # RepeaterBook data, so neither may be public: the log stays out of the
+  # console, and everything is encrypted to the owner's age key before upload.
+  # Secrets live in the "repeaterbook" environment, which only main can use.
+  build-full:
+    if: >-
+      github.repository == 'AlwaysLearningTech/kd7dgf-codeplug' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    environment: repeaterbook
+    env:
+      OUTPUT: ${{ github.workspace }}/../codeplugs-full
+    steps:
+      - name: Check configuration
+        env:
+          TOKEN: ${{ secrets.DZCB_REPEATERBOOK_TOKEN }}
+          UA: ${{ secrets.DZCB_REPEATERBOOK_UA }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::DZCB_REPEATERBOOK_TOKEN is not set in the repeaterbook environment; skipping the full build"
+            exit 0
+          fi
+          missing=""
+          [ -n "$UA" ] || missing="$missing secret:DZCB_REPEATERBOOK_UA"
+          [ -n "$AGE_RECIPIENT" ] || missing="$missing variable:AGE_RECIPIENT"
+          if [ -n "$missing" ]; then
+            echo "::error::repeaterbook environment is missing:$missing"
+            exit 1
+          fi
+          echo "configured=true" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+        if: env.configured == 'true'
+      - name: Set up Python
+        if: env.configured == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        if: env.configured == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install tox
+      # Ubuntu's age predates post-quantum (age1pq...) recipients
+      - name: Install age
+        if: env.configured == 'true'
+        env:
+          AGE_VERSION: v1.4.0
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/age.tgz" \
+            "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/age-$AGE_VERSION-linux-amd64.tar.gz"
+          echo "$AGE_SHA256  $RUNNER_TEMP/age.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/age.tgz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/age" >> "$GITHUB_PATH"
+      - name: Build Codeplugs with RepeaterBook regions
+        if: env.configured == 'true'
+        env:
+          DZCB_REPEATERBOOK_TOKEN: ${{ secrets.DZCB_REPEATERBOOK_TOKEN }}
+          DZCB_REPEATERBOOK_UA: ${{ secrets.DZCB_REPEATERBOOK_UA }}
+        run: |
+          mkdir -p "$OUTPUT"
+          log="$OUTPUT/build-full.log"
+          # the full log names RepeaterBook repeaters; it goes in the encrypted bundle
+          status=0
+          tox > "$log" 2>&1 || status=$?
+          # RepeaterBook auth and HTTP errors carry no repeater data
+          grep -E "dzcb.repeaterbook\] \[(WARNING|ERROR)" "$log" | sed -E 's/^.*\] //' || true
+          if [ "$status" -ne 0 ]; then
+            echo "::error::build failed (exit $status); the full log is in the encrypted bundle"
+            # exception type only; the message could name a repeater
+            tail -n 1 "$log" | cut -d: -f1 | cut -c1-80
+          fi
+          echo "status=$status" >> "$GITHUB_ENV"
+      - name: Check region zones were built
+        if: env.configured == 'true' && env.status == '0'
+        run: |
+          zones="$OUTPUT/Anytone/anytone/878_4_00/Zone.CSV"
+          if ! grep -q ',"\?R1 Seattle"\?,' "$zones"; then
+            echo "::error::no RepeaterBook region zones in the build (token rejected or API unreachable?)"
+            echo "status=1" >> "$GITHUB_ENV"
+          fi
+      - name: Encrypt
+        if: always() && env.configured == 'true'
+        env:
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+        run: |
+          [ -d "$OUTPUT" ] || exit 0
+          cd "$OUTPUT"
+          zip -qr "$RUNNER_TEMP/codeplugs-full.zip" .
+          age -r "$AGE_RECIPIENT" -o "$RUNNER_TEMP/codeplugs-full.zip.age" "$RUNNER_TEMP/codeplugs-full.zip"
+          rm -rf "$RUNNER_TEMP/codeplugs-full.zip" "$OUTPUT"
+      - name: Upload encrypted codeplugs
+        if: always() && env.configured == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: codeplugs-full-encrypted
+          path: ${{ runner.temp }}/codeplugs-full.zip.age
+          retention-days: 1
+          if-no-files-found: ignore
+      - name: Fail on build errors
+        if: env.configured == 'true' && env.status != '0'
+        run: exit 1

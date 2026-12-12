@@ -56,19 +56,27 @@ tox                              # or: python3 input/generate_all.py with dzcb i
 
 ### RepeaterBook region zones
 
-RepeaterBook's export API needs an approved token (since 2026-03-31). Their terms don't allow redistributing the data, so the region zones are built **only on your machine**. CI builds and release ZIPs leave them out.
+RepeaterBook's export API needs an approved token (since 2026-03-31). Their terms don't allow redistributing the data, so the public build and release ZIPs leave the regions out. There are two ways to get a build with them.
 
-1. Request API access at <https://www.repeaterbook.com/api/token_request.php>, then create a personal token under <https://www.repeaterbook.com/user/api_apps.php>.
-2. Put these in a `.env` file. It is git-ignored; never commit it.
+First, request API access at <https://www.repeaterbook.com/api/token_request.php>, create a personal token under <https://www.repeaterbook.com/user/api_apps.php>, and put it in a `.env` file. It is git-ignored; never commit it.
 
-   ```sh
-   DZCB_REPEATERBOOK_TOKEN=rbuapp_...
-   DZCB_REPEATERBOOK_UA=kd7dgf-codeplug/1.0 (+https://github.com/AlwaysLearningTech/kd7dgf-codeplug; <your email>)
-   ```
+```sh
+DZCB_REPEATERBOOK_TOKEN="rbuapp_..."
+DZCB_REPEATERBOOK_UA="kd7dgf-codeplug/1.0 (+https://github.com/AlwaysLearningTech/kd7dgf-codeplug; <your email>)"
+```
 
-3. `set -a; . ./.env; set +a; tox`
+**On GitHub, encrypted (no local setup beyond `gh` and `age`).** The `build-full` job builds everything with the regions, keeps its log out of the public console, encrypts the result to the owner's [age](https://age-encryption.org) key, and keeps the artifact for 1 day. It runs on every push to main, or on demand with `gh workflow run codeplugs.yml`. Its token is stored in the `repeaterbook` environment, which only main can use; the `AGE_RECIPIENT` variable there holds the public key.
 
-Without the token the build logs a warning and skips the regions. Region data courtesy of RepeaterBook.com.
+```sh
+gh secret set -f .env --env repeaterbook -R AlwaysLearningTech/kd7dgf-codeplug   # once, and after a token change
+tools/get-full-codeplug.sh       # downloads and decrypts the latest build into OUTPUT/full
+```
+
+The private key is `~/.config/age/key.txt` (`AGE_KEY` overrides it). Without the token secret the job skips with a notice.
+
+**Locally:** `set -a; . ./.env; set +a; tox`. Without the token the build logs a warning and skips the regions.
+
+Region data courtesy of RepeaterBook.com.
 
 ## CPS settings that aren't in the CSVs
 
