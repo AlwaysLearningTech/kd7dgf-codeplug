@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Anytone AT-D578UV III Plus (CPS 1.21), AT-D878UVII Plus (CPS 4.00) and AT-D890UV (CPS 1.05).
+Anytone AT-D578UV II Plus (CPS 1.21), AT-D878UVII Plus (CPS 4.00) and AT-D890UV (CPS 1.05).
 
 Inputs are shared with OpenGD77 in ../common. RepeaterBook region zones are only
 built when DZCB_REPEATERBOOK_TOKEN and DZCB_REPEATERBOOK_UA are set (see README).
