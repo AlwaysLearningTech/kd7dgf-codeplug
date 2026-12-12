@@ -8,13 +8,15 @@
         "MST VAMC VHF",
         "MST VAMC UHF",
         "V21652 Call",
-        "U27600 Call"
+        "U27600 Call",
+        "2m-Call 146.520"
     ],
     "Mon MST": [
         "MST VAMC VHF",
         "MST VAMC UHF",
         "MST St Peter",
         "U43MSN MST UWMC",
-        "U44MST MST TacGn"
+        "U44MST MST TacGn",
+        "2m-Call 146.520"
     ]
 }

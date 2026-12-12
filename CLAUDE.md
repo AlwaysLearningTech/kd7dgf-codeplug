@@ -11,6 +11,7 @@ Codeplug inputs for Anytone 578 (CPS 1.21), 878 (CPS 4.00), 890 (CPS 1.05) and O
 ## Layout
 
 - `input/common/` is the only place to edit channel data; both `input/*/generate.py` read it.
+- `input/common/recipe.py` holds the shared `CodeplugRecipe` settings. At build time it clears the dzcb cache and inserts `2m-Call 146.520` (defined in `Analog__Ham_Simplex_Channels.csv`) as the second channel of every analog zone, so never add that channel to other CSVs.
 - `k7abd/Analog__*.csv`, `Digital-Others__*.csv` and `Talkgroups__*.csv` are hand-maintained. PNWDigital and SeattleDMR zones come from the network feeds, so change those with `exclude.csv` / `order.csv` / `replacements.csv`, never by copying feed rows in.
 - `order.csv` pins `R1`–`R8` first. GPS Roaming points refer to zones by index, so never insert zones above them.
 

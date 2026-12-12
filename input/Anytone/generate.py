@@ -7,25 +7,15 @@ built when DZCB_REPEATERBOOK_TOKEN and DZCB_REPEATERBOOK_UA are set (see README)
 """
 from pathlib import Path
 import os
-
-from dzcb.recipe import CodeplugRecipe
+import sys
 
 cp_dir = Path(__file__).parent
-common = cp_dir.parent / "common"
+sys.path.insert(0, str(cp_dir.parent / "common"))
+from recipe import recipe  # noqa: E402
+
 output = Path(os.environ.get("OUTPUT") or (cp_dir / ".." / ".." / "OUTPUT"))
 
-CodeplugRecipe(
-    source_pnwdigital=True,
-    source_seattledmr=True,
-    source_default_k7abd=False,
-    source_k7abd=[common / "k7abd"],
-    source_repeaterbook_proximity=common / "prox.csv",
-    repeaterbook_states=["washington", "oregon", "idaho"],
-    repeaterbook_name_format="{Callsign} {Nearest City} {Landmark}",
-    scanlists_json=common / "scanlists.json",
-    exclude=common / "exclude.csv",
-    order=common / "order.csv",
-    replacements=common / "replacements.csv",
+recipe(
     output_anytone=["578_1_21", "878_4_00", "890_1_05"],
     anytone_talkgroup_metadata=True,
     anytone_gps_roaming=True,

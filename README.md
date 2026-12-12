@@ -24,6 +24,7 @@ input/
     exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
     replacements.csv      name replacements (regex)
     scanlists.json        extra scan lists
+    recipe.py             build settings shared by both generators
   Anytone/generate.py     578 / 878 / 890
   OpenGD77/generate.py    GB3GF + dmrconfig
   generate_all.py
@@ -43,6 +44,8 @@ input/
 | RX NIFOG/MA/NPS, RX Biz/Mar/GMRS, ACS GMRS | receive only (TX Prohibit On) |
 
 GMRS/FRS channels are receive only: these radios are not Part 95 certified.
+
+`2m-Call 146.520` is the second channel of every analog zone (regions included), so it is in every zone's scan list. `input/common/recipe.py` adds it at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
 
 ## Building
 
