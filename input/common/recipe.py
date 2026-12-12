@@ -5,14 +5,20 @@ Adds the national 2 m calling channel to every analog zone, including the
 RepeaterBook region zones dzcb generates at build time.
 """
 import csv
+import os
 from pathlib import Path
 
+from dzcb import appdir
 from dzcb.recipe import CodeplugRecipe
 
 COMMON = Path(__file__).parent
 
 # Defined once in Analog__Ham_Simplex_Channels.csv and copied into every
 # other analog zone, so all zones share one channel memory
+# generate_all.py sets this so the second radio's build reuses the first
+# one's RepeaterBook responses, then purges once at the end
+DEFER_PURGE_ENV = "KD7DGF_DEFER_REPEATERBOOK_PURGE"
+
 CALL_SOURCE = "Analog__Ham_Simplex_Channels.csv"
 CALL_CHANNEL = "2m-Call 146.520"
 ZONE = "Zone"
@@ -83,6 +89,18 @@ def add_call_channel_to_analog_zones(cache_dir):
             csvw.writerows(out)
 
 
+def purge_repeaterbook_data(output_root):
+    """
+    Delete RepeaterBook API responses and the intermediate K7ABD files built
+    from them. RepeaterBook's terms limit retention to the build itself; only
+    the finished radio files are kept.
+    """
+    for cached in Path(appdir.user_cache_dir).glob("repeaters_*.json"):
+        cached.unlink()
+    for intermediate in Path(output_root).glob("*/cache/*.csv"):
+        intermediate.unlink()
+
+
 class Recipe(CodeplugRecipe):
     def source(self):
         # dzcb never empties its cache, so K7ABD files from earlier builds
@@ -98,6 +116,13 @@ class Recipe(CodeplugRecipe):
         for stale in Path(self.output_dir).glob("anytone/*/GPSRoaming.CSV"):
             stale.unlink()
         super().anytone()
+
+    def generate(self, output_dir):
+        try:
+            super().generate(output_dir)
+        finally:
+            if not os.environ.get(DEFER_PURGE_ENV):
+                purge_repeaterbook_data(Path(output_dir).parent)
 
 
 def recipe(**kwargs):

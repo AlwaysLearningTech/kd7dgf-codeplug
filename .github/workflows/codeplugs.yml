@@ -68,6 +68,10 @@ jobs:
        (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     environment: repeaterbook
+    # one full build at a time, so overlapping pushes can't double the requests
+    concurrency:
+      group: repeaterbook-full-build
+      cancel-in-progress: false
     env:
       OUTPUT: ${{ github.workspace }}/../codeplugs-full
     steps:
