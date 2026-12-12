@@ -1,0 +1,10 @@
+Zone,Channel Name,Power,RX Freq,TX Freq,Color Code,Talk Group,TimeSlot,Call Type,TX Permit,Comment
+Seattle DMR+,K7LFP Shoreline,High,440.125,445.125,1,Local 9,2,Group Call,Same Color Code,RepeaterBook; talkgroups unconfirmed
+Seattle DMR+,KF7BJI S Seattle,High,440.925,445.925,1,Local 9,2,Group Call,Same Color Code,RepeaterBook; talkgroups unconfirmed
+Seattle DMR+,K7SLB Seattle,High,441.325,446.325,1,Local 9,2,Group Call,Same Color Code,RepeaterBook; talkgroups unconfirmed
+Seattle DMR+,N7QT Redmond,High,442.325,447.325,2,Local 9,2,Group Call,Same Color Code,RepeaterBook FM+DMR; talkgroups unconfirmed
+Seattle DMR+,K7TGU UnivPlace,High,442.5875,447.5875,0,Local 9,2,Group Call,Same Color Code,RepeaterBook; talkgroups unconfirmed
+Seattle DMR+,WA7VC North Bend,High,440.725,445.725,1,Local 9,2,Group Call,Same Color Code,Dropped from PNWDigital 2026-11-07; talkgroups unconfirmed
+Seattle DMR+,KC7Z Gold U1,High,441.175,446.175,1,Local 9,2,Group Call,Same Color Code,RepeaterBook FM+DMR; talkgroups unconfirmed
+Seattle DMR+,KC7Z Gold U2,High,442.650,447.650,1,Local 9,2,Group Call,Same Color Code,RepeaterBook FM+DMR; talkgroups unconfirmed
+Seattle DMR+,KC7Z E Bremerton,High,444.075,449.075,1,Local 9,2,Group Call,Same Color Code,RepeaterBook FM+DMR; talkgroups unconfirmed
