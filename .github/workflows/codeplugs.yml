@@ -28,6 +28,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install tox
+      # RepeaterBook website exports belong only in local, git-ignored copies
+      - name: Refuse committed RepeaterBook exports
+        run: |
+          if git ls-files input/common/repeaterbook | grep -v '/README.md$'; then
+            echo "::error::RepeaterBook exports are committed under input/common/repeaterbook; remove them from git and its history"
+            exit 1
+          fi
       # No RepeaterBook token here on purpose: this output is public, and
       # RepeaterBook data may not be redistributed. See build-full.
       - name: Build Codeplugs

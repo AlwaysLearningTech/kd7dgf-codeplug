@@ -6,3 +6,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 .env
+# RepeaterBook website exports: personal use only, never committed
+input/common/repeaterbook/*
+!input/common/repeaterbook/README.md
