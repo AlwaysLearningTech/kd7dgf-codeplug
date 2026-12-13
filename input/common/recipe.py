@@ -6,6 +6,7 @@ RepeaterBook region zones dzcb generates at build time.
 """
 import csv
 import os
+import shutil
 from pathlib import Path
 
 from dzcb import appdir
@@ -13,12 +14,12 @@ from dzcb.recipe import CodeplugRecipe
 
 COMMON = Path(__file__).parent
 
-# Defined once in Analog__Ham_Simplex_Channels.csv and copied into every
-# other analog zone, so all zones share one channel memory
 # generate_all.py sets this so the second radio's build reuses the first
 # one's RepeaterBook responses, then purges once at the end
 DEFER_PURGE_ENV = "KD7DGF_DEFER_REPEATERBOOK_PURGE"
 
+# Defined once in Analog__Ham_Simplex_Channels.csv and copied into every
+# other analog zone, so all zones share one channel memory
 CALL_SOURCE = "Analog__Ham_Simplex_Channels.csv"
 CALL_CHANNEL = "2m-Call 146.520"
 ZONE = "Zone"
@@ -115,6 +116,12 @@ class Recipe(CodeplugRecipe):
         # remove one left by an earlier build rather than ship stale points
         for stale in Path(self.output_dir).glob("anytone/*/GPSRoaming.CSV"):
             stale.unlink()
+        # drop folders for CPS formats this build no longer writes, so an old
+        # format can't be imported by mistake
+        if isinstance(self.output_anytone, (list, tuple)):
+            for folder in Path(self.output_dir).glob("anytone/*"):
+                if folder.is_dir() and folder.name not in self.output_anytone:
+                    shutil.rmtree(folder)
         super().anytone()
 
     def generate(self, output_dir):
