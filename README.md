@@ -23,7 +23,7 @@ tools/
 input/
   common/                 shared by every radio
     k7abd/                hand-maintained zones (K7ABD CSV)
-    prox.csv              RepeaterBook regions (only built with a token)
+    prox.csv              RepeaterBook regions (built with a token or website exports)
     order.csv             zone order; regions first so GPS Roaming indexes stay stable
     exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
     replacements.csv      name replacements (regex)
@@ -38,7 +38,7 @@ input/
 
 | Zones | Source |
 | --- | --- |
-| R1 Seattle … R8 Spokane/NE | RepeaterBook, analog-capable, 8 non-overlapping regions (only in builds with a token) |
+| R1 Seattle … R8 Spokane/NE | RepeaterBook, analog-capable, 8 non-overlapping regions (only in builds with a token or website exports) |
 | ACS Rptrs, ACS Simplex, ACS Regional, ACS Data | `Analog__W7ACS.csv`, from the ACS ICS-217A (2025-09-17) |
 | WW7MST | `Analog__WW7MST.csv` |
 | Seattle/*, Sea *, Bellevu/Cougar*, statewide sites | PNWDigital and SeattleDMR feeds |
@@ -62,7 +62,7 @@ GitHub Actions runs the public build (no regions) on every push and pull request
 
 ### RepeaterBook region zones
 
-RepeaterBook's export API needs an approved token (since 2026-03-31). Their terms don't allow redistributing the data, so the public build and release ZIPs leave the regions out. There are two ways to get a build with them.
+RepeaterBook's export API needs an approved token (since 2026-03-31). Their terms don't allow redistributing the data, so the public build and release ZIPs leave the regions out. With a token there are two ways to get a build with them; without one, see [Without a token](#without-a-token-website-exports).
 
 First, request API access at <https://www.repeaterbook.com/api/token_request.php> (server/backend application), then create the token under <https://www.repeaterbook.com/user/api_apps.php>. Copy `.env.example` to `.env` and fill in the token and the User-Agent RepeaterBook approved; they must match exactly. `.env` is git-ignored; never commit it.
 
@@ -79,6 +79,31 @@ The private key is `~/.config/age/key.txt` (`AGE_KEY` overrides it). Without the
 
 Every build deletes the RepeaterBook API responses (dzcb's `repeaters_*.json` cache) and the intermediate files in `OUTPUT/*/cache/` when it finishes, so only the finished radio files are kept. RepeaterBook's terms limit retention to the build itself. `generate_all.py` purges once at the end, so the second radio's build reuses the first one's responses instead of requesting them again. The GitHub full build runs one at a time.
 
+#### Without a token: website exports
+
+If you'd rather not apply for API access, the regions can be built locally from RepeaterBook's own website exports. Those are allowed for a logged-in member's personal, non-commercial use and may not be shared, so this route is local only: never commit the exports, put them in a GitHub secret, or publish a build made from them.
+
+1. On repeaterbook.com, logged in, run a proximity search for each region below with every band, mode and status filter left open. dzcb applies the band, analog and region rules itself, and overlapping searches are merged.
+2. Export each result with **Custom CSV** (offered to subscribers). Include at least Callsign, Frequency, Input Frequency, PL Tone, TSQ Tone, City, Landmark, State, Latitude and Longitude, and FM (analog). Add Use and Operational Status if they're offered; otherwise closed and off-air repeaters can't be filtered out (the build warns), so list any you find in `exclude.csv`. CHIRP, TravelPlus, KML/GPX and the Anytone export don't work: they lack coordinates or tones.
+3. Save the files in a folder outside the repo, e.g. `~/Documents/Radio/rb-exports/`, then build with no token set:
+
+```sh
+DZCB_REPEATERBOOK_EXPORTS=~/Documents/Radio/rb-exports tox
+```
+
+| Search | Center (lat, long) | Nearest town | Radius |
+|---|---|---|---|
+| R1 Seattle | 47.6100, -122.2500 | Bellevue, WA | 30 mi |
+| R2 North Sound | 48.4200, -122.3300 | Mount Vernon, WA | 50 mi |
+| R3 South Sound | 47.1000, -122.7000 | DuPont, WA | 35 mi |
+| R4 Olympic Pen | 48.0000, -123.6000 | Port Angeles, WA | 60 mi |
+| R5 SW WA/PDX | 45.9000, -122.7000 | Woodland, WA | 55 mi |
+| R6 Central WA | 47.1000, -120.4000 | Ellensburg, WA | 70 mi |
+| R7 Tri-Cities | 46.2500, -119.2500 | Pasco, WA | 50 mi |
+| R8 Spokane/NE | 47.6600, -117.4300 | Spokane, WA | 70 mi |
+
+These match `input/common/prox.csv`; if you change a region there, change its search too. Rows outside WA, OR and ID (BC, from R2 and R4) are dropped. A token, when set, takes precedence over the exports. The build's intermediate files are purged as usual; the export folder is yours to manage, so re-export when it gets stale and delete it when you're done.
+
 Region data courtesy of RepeaterBook.com.
 
 ## CPS settings that aren't in the CSVs
@@ -93,7 +118,7 @@ Set these once in each radio's CPS. They live in Optional Settings, which dzcb d
 - Seattle DMR+ talkgroups and timeslots are placeholders (Local 9 TS2) until each trustee confirms: K7LFP, KF7BJI, K7SLB, N7QT, K7TGU, WA7VC, KC7Z.
 - W7WWI East Tiger 442.025 is left out. It collides with PNWDigital Seattle/Cap Hill 442.025 and is probably a stale RepeaterBook entry.
 - WW7MST: NW Hospital 444.825 and Tacoma General 443.675 are down. T44MST 224.68 isn't on MST's current page. Hospital simplex and ICS-205 channels come from the members site.
-- RepeaterBook API access requested 2026-12-12. The first authenticated run will confirm the analog field name (`Analog Capable` vs `FM Analog`; dzcb accepts either) and whether RepeaterBook accepts requests from GitHub's runners.
+- RepeaterBook API access requested 2026-12-12. The first authenticated run will confirm that responses still carry `Lat`/`Long` (the API wiki's field list doesn't show them; dzcb stops with an error if they're missing), the analog field name (`Analog Capable` per the wiki; dzcb also accepts `FM Analog`), and whether RepeaterBook accepts requests from GitHub's runners.
 - OpenGD77 CSV columns follow upstream dzcb and haven't been checked against a current OpenGD77 CPS export.
 
 ## Editing

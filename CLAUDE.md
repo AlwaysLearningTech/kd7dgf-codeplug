@@ -22,6 +22,7 @@ Codeplug inputs for Anytone 578 (CPS 1.22, firmware 2.09), 878 (CPS 4.00), 890 (
 - Verify against the real CPS exports in `~/Library/CloudStorage/OneDrive-Personal/Documents/Radio/Codeplugs/<radio>/` before changing anything format-related; don't guess CPS column names or values.
 - Never commit `.env`, tokens, `OUTPUT/`, or anything containing RepeaterBook data. `.env.example` holds placeholders only. RepeaterBook terms forbid redistribution, and the repo and its releases are public.
 - Builds must purge RepeaterBook data when they finish (`purge_repeaterbook_data` in `input/common/recipe.py`); don't add caching or copies that outlive the build. Run all radios through `generate_all.py` so the RepeaterBook responses are fetched once per build.
+- RepeaterBook website exports (`DZCB_REPEATERBOOK_EXPORTS`, Custom CSV) are a local-only alternative to the token: never copy them into the repo, a GitHub secret, or CI, and keep sample rows in tests made up.
 - The `build-full` workflow job is the only place CI may use the token. Its log and output contain RepeaterBook data: never print them to the console, upload them unencrypted, cache them, or run that job on pull requests.
 - Don't invent talkgroups, timeslots or color codes for a repeater. Use the feed, RepeaterBook, or the trustee, and mark anything unconfirmed in the row's `Comment` column and the README's Pending list.
 - When a feed changes (new PNWDigital ZIP), check `order.csv` and `exclude.csv` patterns still match zone names: they are anchored, case-insensitive regexes (`re.match`).
