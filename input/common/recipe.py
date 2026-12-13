@@ -44,19 +44,30 @@ def _all_radios(row):
     return not 219 <= rx <= 225
 
 
-def add_call_channel_to_analog_zones(cache_dir):
+def lead_counts(prox_csv=None):
+    """Zone name -> its prox.csv Lead (help-first repeaters at the top)."""
+    prox_csv = prox_csv or COMMON / "prox.csv"
+    with Path(prox_csv).open(newline="") as f:
+        return {
+            r["Zone Name"]: int(r.get("Lead") or 0) for r in csv.DictReader(f)
+        }
+
+
+def add_call_channel_to_analog_zones(cache_dir, leads=None):
     """
-    Insert the calling channel second in every analog zone that can transmit,
-    after the zone's first channel that every radio can tune (anything but
-    1.25 m).
+    Insert the calling channel near the top of every analog zone that can
+    transmit: after the zone's lead block (prox.csv Lead, default 1 channel),
+    and after at least one channel every radio can tune (anything but 1.25 m).
 
     Zones where every channel is TX Prohibit (NOAA Wx, GMRS and the other
     receive-only zones) are left alone.
 
-    Second, not first: Anytone uses a zone's first channel as its default A/B
-    channel, and scan lists keep only their first 50 members, so position 2
-    keeps each zone's own default while staying inside the scan list.
+    Not first: Anytone uses a zone's first channel as its default A/B
+    channel, and scan lists keep only their first 50 members, so a position
+    near the top keeps each zone's own default (its best help-first
+    repeater) while staying inside the scan list.
     """
+    leads = leads or {}
     call = _call_row(cache_dir)
     for path in sorted(Path(cache_dir).glob("Analog__*.csv")):
         with path.open(newline="") as f:
@@ -67,17 +78,19 @@ def add_call_channel_to_analog_zones(cache_dir):
         transmits = {
             r[ZONE] for r in rows if (r.get(TX_PROHIBIT) or "").strip().lower() != "on"
         }
-        # anchor after each zone's first channel every radio can tune; the
-        # 878 and 890 drop 1.25 m, which would leave the call channel first
-        anchors = {}
+        positions = {}
         for ix, row in enumerate(rows):
             zone = row[ZONE]
-            if zone in has_call or zone not in transmits:
-                continue
-            if zone not in anchors or (
-                not _all_radios(rows[anchors[zone]]) and _all_radios(row)
-            ):
-                anchors[zone] = ix
+            if zone not in has_call and zone in transmits:
+                positions.setdefault(zone, []).append(ix)
+        # after the lead block; the 878 and 890 drop 1.25 m, so keep going
+        # until a channel every radio can tune is above the call channel
+        anchors = {}
+        for zone, ixs in positions.items():
+            k = min(max(leads.get(zone, 1), 1), len(ixs)) - 1
+            while k < len(ixs) - 1 and not any(_all_radios(rows[i]) for i in ixs[: k + 1]):
+                k += 1
+            anchors[zone] = ixs[k]
         after = {ix: zone for zone, ix in anchors.items()}
         out = []
         for ix, row in enumerate(rows):
@@ -109,7 +122,7 @@ class Recipe(CodeplugRecipe):
         for stale in Path(self.cache_dir).glob("*.csv"):
             stale.unlink()
         super().source()
-        add_call_channel_to_analog_zones(self.cache_dir)
+        add_call_channel_to_analog_zones(self.cache_dir, leads=lead_counts())
 
     def anytone(self):
         # a build without RepeaterBook regions writes no GPSRoaming.CSV, so
@@ -140,6 +153,8 @@ def recipe(**kwargs):
         source_default_k7abd=False,
         source_k7abd=[COMMON / "k7abd"],
         source_repeaterbook_proximity=COMMON / "prox.csv",
+        # highway zones from exports in repeaterbook/routes/, in direction of travel
+        source_repeaterbook_routes=COMMON / "routes.csv",
         repeaterbook_states=["washington", "oregon", "idaho"],
         repeaterbook_name_format="{Callsign} {Nearest City} {Landmark}",
         # git-ignored Custom CSV exports, used only when no API token is set
