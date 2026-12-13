@@ -1,6 +1,6 @@
 # kd7dgf-codeplug
 
-Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.3`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#100](https://github.com/mycodeplug/dzcb/pulls).
+Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.4`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#100](https://github.com/mycodeplug/dzcb/pulls).
 
 ## Radios and outputs
 
@@ -24,7 +24,9 @@ input/
   common/                 shared by every radio
     k7abd/                hand-maintained zones (K7ABD CSV)
     prox.csv              RepeaterBook regions (built with a token or website exports)
+    routes.csv            highway zones, one per RepeaterBook highway export
     repeaterbook/         your RepeaterBook website exports (git-ignored, local only)
+      routes/             highway exports
     order.csv             zone order; regions first so GPS Roaming indexes stay stable
     exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
     replacements.csv      name replacements (regex)
@@ -45,12 +47,15 @@ input/
 | Seattle/*, Sea *, Bellevu/Cougar*, statewide sites | PNWDigital and SeattleDMR feeds |
 | Seattle DMR+ | `Digital-Others__Seattle-DMR-Extra.csv`, RepeaterBook DMR repeaters not in either feed |
 | I-5 North, I-5 South, I-90 East, US-2/97, I-82/395 | `Digital-Others__Corridors.csv`, PNWDigital sites in direction of travel |
+| I-5 FM N-S, I-90 FM W-E, US-2 FM W-E, US-12 FM W-E, I-82 FM W-E, US-395 FM N-S, I-84 FM W-E | RepeaterBook highway exports (wide-coverage analog), in direction of travel (only in builds with website exports) |
 | Ham Simplex, NOAA Wx, Beachnet | `k7abd/` |
 | RX NIFOG/MA/NPS, RX Biz/Mar/GMRS, ACS GMRS | receive only (TX Prohibit On) |
 
 GMRS/FRS channels are receive only: these radios are not Part 95 certified.
 
-`2m-Call 146.520` is the second channel of every analog zone that can transmit (regions included), so it is in those zones' scan lists. Zones where every channel is TX Prohibit (NOAA Wx, ACS GMRS and the RX zones) don't get it. `input/common/recipe.py` adds it at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
+Each region starts with its two help-first repeaters (prox.csv `Lead`): the ones most likely to have someone listening, for example in the middle of the night, scored on wide-area coverage, ARES/RACES/SKYWARN use and links to EchoLink/IRLP/AllStar. The rest follow nearest first. The score is a hint from RepeaterBook data, not a promise someone is monitoring; for a real emergency with phone service, call 911 first.
+
+`2m-Call 146.520` comes right after that lead block in every region (second in other analog zones that can transmit), so it is in those zones' scan lists. Zones where every channel is TX Prohibit (NOAA Wx, ACS GMRS and the RX zones) don't get it. `input/common/recipe.py` adds it at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
 
 ## Building
 
@@ -84,9 +89,10 @@ Every build deletes the RepeaterBook API responses (dzcb's `repeaters_*.json` ca
 
 If you'd rather not apply for API access, the regions can be built locally from RepeaterBook's own website exports. Those are allowed for a logged-in member's personal, non-commercial use and may not be shared, so this route is local only: never commit the exports, put them in a GitHub secret, or publish a build made from them.
 
-1. On repeaterbook.com, logged in, run a proximity search for each region below with every band, mode and status filter left open. dzcb applies the band, analog and region rules itself, and overlapping searches are merged.
+1. On repeaterbook.com, logged in, run a proximity search for each region below, limited to the 2 m, 1.25 m and 70 cm bands and on-air repeaters. dzcb applies the analog and region rules itself, and overlapping searches are merged. Custom CSV has no open/closed column, so remove private and closed repeaters from the exports by hand.
 2. Export each result with **Custom CSV** (offered to subscribers). Include at least Callsign, Frequency, Input Frequency, PL Tone, TSQ Tone, City, Landmark, State, Latitude and Longitude, and FM (analog). Add Use and Operational Status if they're offered; otherwise closed and off-air repeaters can't be filtered out (the build warns), so list any you find in `exclude.csv`. CHIRP, TravelPlus, KML/GPX and the Anytone export don't work: they lack coordinates or tones.
-3. Save the files in `input/common/repeaterbook/` and build as usual (`tox`) with no token set. That folder is git-ignored apart from its README, and the public CI build fails if an export is ever committed there.
+3. For the highway zones, export each RepeaterBook named-highway listing (these list only wide-coverage repeaters, already in direction of travel) the same way, into `input/common/repeaterbook/routes/` with the file names in `input/common/routes.csv` (e.g. `Route-wa-I-5-n2s.csv`). A missing file just skips that zone. Highway zones only come from exports; the API has no route search.
+4. Save the region files in `input/common/repeaterbook/` and build as usual (`tox`) with no token set. That folder is git-ignored apart from its README, and the public CI build fails if an export is ever committed there.
 
 | Search | Center (lat, long) | Nearest town | Radius |
 |---|---|---|---|

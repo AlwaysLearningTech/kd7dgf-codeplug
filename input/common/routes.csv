@@ -1,0 +1,8 @@
+Zone Name,Export,Band(2m;1.25m;70cm),Analog
+I-5 FM N-S,routes/Route-wa-I-5-n2s.csv,2m;1.25m;70cm,Yes
+I-90 FM W-E,routes/Route-wa-I-90-w2e.csv,2m;1.25m;70cm,Yes
+US-2 FM W-E,routes/Route-wa-US-2-w2e.csv,2m;1.25m;70cm,Yes
+US-12 FM W-E,routes/Route-wa-US-12-w2e.csv,2m;1.25m;70cm,Yes
+I-82 FM W-E,routes/Route-wa-I-82-w2e.csv,2m;1.25m;70cm,Yes
+US-395 FM N-S,routes/Route-wa-US-395-n2s.csv,2m;1.25m;70cm,Yes
+I-84 FM W-E,routes/Route-wa-I-84-w2e.csv,2m;1.25m;70cm,Yes
