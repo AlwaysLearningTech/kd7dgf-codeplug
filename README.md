@@ -1,12 +1,12 @@
 # kd7dgf-codeplug
 
-Western Washington DMR/analog codeplugs for the Anytone AT-D578UV II Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.2`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#100](https://github.com/mycodeplug/dzcb/pulls).
+Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.2`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#100](https://github.com/mycodeplug/dzcb/pulls).
 
 ## Radios and outputs
 
 | Radio | CPS | Output |
 | --- | --- | --- |
-| AT-D578UV II Plus | 1.22 (firmware 2.09) | `OUTPUT/Anytone/anytone/578_1_22/` (includes 1.25 m) |
+| AT-D578UV III Plus | 1.22 (firmware 2.09) | `OUTPUT/Anytone/anytone/578_1_22/` (includes 1.25 m) |
 | AT-D878UVII Plus | 4.00 | `OUTPUT/Anytone/anytone/878_4_00/` (2 m / 70 cm only) |
 | AT-D890UV | 1.05 | `OUTPUT/Anytone/anytone/890_1_05/` (2 m / 70 cm only) |
 | OpenGD77 | — | `OUTPUT/OpenGD77/gb3gf/opengd77/` (CSV import) and `OUTPUT/OpenGD77/dmrconfig/` (`.conf` per radio) |
