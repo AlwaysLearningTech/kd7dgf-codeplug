@@ -142,6 +142,8 @@ def recipe(**kwargs):
         source_repeaterbook_proximity=COMMON / "prox.csv",
         repeaterbook_states=["washington", "oregon", "idaho"],
         repeaterbook_name_format="{Callsign} {Nearest City} {Landmark}",
+        # git-ignored Custom CSV exports, used only when no API token is set
+        repeaterbook_exports=COMMON / "repeaterbook",
         scanlists_json=COMMON / "scanlists.json",
         exclude=COMMON / "exclude.csv",
         order=COMMON / "order.csv",

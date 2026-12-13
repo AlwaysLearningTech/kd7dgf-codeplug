@@ -24,6 +24,7 @@ input/
   common/                 shared by every radio
     k7abd/                hand-maintained zones (K7ABD CSV)
     prox.csv              RepeaterBook regions (built with a token or website exports)
+    repeaterbook/         your RepeaterBook website exports (git-ignored, local only)
     order.csv             zone order; regions first so GPS Roaming indexes stay stable
     exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
     replacements.csv      name replacements (regex)
@@ -85,11 +86,7 @@ If you'd rather not apply for API access, the regions can be built locally from 
 
 1. On repeaterbook.com, logged in, run a proximity search for each region below with every band, mode and status filter left open. dzcb applies the band, analog and region rules itself, and overlapping searches are merged.
 2. Export each result with **Custom CSV** (offered to subscribers). Include at least Callsign, Frequency, Input Frequency, PL Tone, TSQ Tone, City, Landmark, State, Latitude and Longitude, and FM (analog). Add Use and Operational Status if they're offered; otherwise closed and off-air repeaters can't be filtered out (the build warns), so list any you find in `exclude.csv`. CHIRP, TravelPlus, KML/GPX and the Anytone export don't work: they lack coordinates or tones.
-3. Save the files in a folder outside the repo, e.g. `~/Documents/Radio/rb-exports/`, then build with no token set:
-
-```sh
-DZCB_REPEATERBOOK_EXPORTS=~/Documents/Radio/rb-exports tox
-```
+3. Save the files in `input/common/repeaterbook/` and build as usual (`tox`) with no token set. That folder is git-ignored apart from its README, and the public CI build fails if an export is ever committed there.
 
 | Search | Center (lat, long) | Nearest town | Radius |
 |---|---|---|---|
@@ -102,7 +99,7 @@ DZCB_REPEATERBOOK_EXPORTS=~/Documents/Radio/rb-exports tox
 | R7 Tri-Cities | 46.2500, -119.2500 | Pasco, WA | 50 mi |
 | R8 Spokane/NE | 47.6600, -117.4300 | Spokane, WA | 70 mi |
 
-These match `input/common/prox.csv`; if you change a region there, change its search too. Rows outside WA, OR and ID (BC, from R2 and R4) are dropped. A token, when set, takes precedence over the exports. The build's intermediate files are purged as usual; the export folder is yours to manage, so re-export when it gets stale and delete it when you're done.
+These match `input/common/prox.csv`; if you change a region there, change its search too. Rows outside WA, OR and ID (BC, from R2 and R4) are dropped. A token, when set, takes precedence over the exports. The build's intermediate files are purged as usual; the exports themselves are inputs and stay until you delete them, so re-export when they get stale.
 
 Region data courtesy of RepeaterBook.com.
 
