@@ -1,6 +1,6 @@
 # kd7dgf-codeplug
 
-Codeplug inputs for Anytone 578 (CPS 1.21), 878 (CPS 4.00), 890 (CPS 1.05) and OpenGD77, built by dzcb from the fork at `../dzcb` (branch `kd7dgf/0.3.11`, tag pinned in `tox.ini`).
+Codeplug inputs for Anytone 578 (CPS 1.22, firmware 2.09), 878 (CPS 4.00), 890 (CPS 1.05) and OpenGD77, built by dzcb from the fork at `../dzcb` (branch `kd7dgf/0.3.11`, tag pinned in `tox.ini`).
 
 ## Commands
 
