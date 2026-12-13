@@ -109,12 +109,26 @@ These match `input/common/prox.csv`; if you change a region there, change its se
 
 Region data courtesy of RepeaterBook.com.
 
-## CPS settings that aren't in the CSVs
+## Loading a radio
 
-Set these once in each radio's CPS. They live in Optional Settings, which dzcb doesn't generate.
+Do these in each radio's CPS (578: CPS 1.22, 878: CPS 4.00, 890: CPS 1.05). The generated files are in `OUTPUT/Anytone/anytone/<format>/`, one folder per radio.
 
-- PNWDigital c-Bridge: Talker Alias **off**; Group Call Hang Time **1000 ms**. Repeater channels already use TX Permit *Same Color Code*.
-- GPS Roaming: after importing `GPSRoaming.CSV`, check that each point's zone and coordinates look right. The minute-field encoding is not yet confirmed against a CPS export.
+**Every time you load a new build**
+
+- [ ] Read the radio and save the codeplug (`.LST`) first, so you can go back.
+- [ ] Check the Radio ID list has your DMR ID as entry 1. Generated channels leave Radio ID blank, and CPS fills it with that first entry.
+- [ ] Tool > Import all the generated CSVs together. 578: Channel, ContactTalkGroups, Zone, ScanList, GPSRoaming. 878: Channel, TalkGroups, Zone, ScanList, GPSRoaming. 890: Channel, DMRTalkGroups, DMRZone, ScanList, GPSRoaming.
+- [ ] Spot-check before writing: R1 Seattle starts with its two help-first repeaters, then 2m-Call; NOAA Wx, GMRS and the RX zones are TX Prohibit; GPS Roaming has one point per region, R1 to R8.
+- [ ] Write to the radio, then save the new codeplug (`.LST`) and an export of its CSVs in OneDrive, named with the CPS version and date.
+
+**Once per radio** (Optional Settings and other screens dzcb doesn't generate; an import doesn't change them)
+
+- [ ] Talker Alias **off** (PNWDigital c-Bridge). Repeater channels already have Send Talker Alias off where the radio has that column.
+- [ ] Group Call Hang Time **1000 ms** (PNWDigital).
+- [ ] GPS **on**, and GPS (zone) roaming enabled so the radio switches to the R1–R8 region zone you're in. Menu names differ by model and firmware.
+- [ ] First time only, after the first import: open GPS Roaming in CPS and check each point's zone and coordinates against `input/common/prox.csv`. The latitude/longitude minute encoding and whether the zone number counts from 0 or 1 are not yet confirmed against a CPS entry made by hand. If one is off, make one entry in CPS, export it, and update dzcb.
+
+Already handled by the generated files, nothing to set: TX Permit *Same Color Code* on DMR repeater channels, Tx color code (578 TXCC) equal to Rx color code, TX Prohibit on receive-only and GMRS/FRS channels.
 
 ## Pending
 
