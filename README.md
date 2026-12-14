@@ -1,6 +1,6 @@
 # kd7dgf-codeplug
 
-Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.5`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#101](https://github.com/mycodeplug/dzcb/pulls).
+Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.6`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#101](https://github.com/mycodeplug/dzcb/pulls).
 
 ## Radios and outputs
 
@@ -26,7 +26,9 @@ input/
     prox.csv              RepeaterBook regions (built with a token or website exports)
     routes.csv            highway zones (RT-…), one row per RepeaterBook highway export
     leads.csv             repeaters pinned first in a region or highway zone
+    dmr_sites.csv         where each highway DMR site is (call sign/frequency/city to look up, or lat/long)
     repeaterbook/         your RepeaterBook website exports (git-ignored, local only)
+      PNW-all.csv         one statewide export, WA/OR/ID (any name works)
       routes/             highway exports
     order.csv             zone order; regions first so GPS Roaming indexes stay stable
     exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
@@ -47,8 +49,7 @@ input/
 | WW7MST | `Analog__WW7MST.csv` |
 | Seattle/*, Sea *, Bellevu/Cougar*, statewide sites | PNWDigital and SeattleDMR feeds |
 | Seattle DMR+ | `Digital-Others__Seattle-DMR-Extra.csv`, RepeaterBook DMR repeaters not in either feed |
-| I-5 North, I-5 South, I-90 East, US-2/97, I-82/395 | `Digital-Others__Corridors.csv`, PNWDigital sites in direction of travel |
-| RT-I5-N2S, RT-I90-W2E, RT-US2-W2E, RT-US12-W2E, RT-I82-W2E, RT-US395-N2S, RT-I84-W2E | RepeaterBook highway exports (wide-coverage analog), in direction of travel (`RT-<highway>-<direction>`; only in builds with website exports) |
+| RT-I5-N2S, RT-I90-W2E, RT-US2-W2E, RT-US12-W2E, RT-I82-W2E, RT-US395-N2S, RT-I84-W2E | Highway zones, `RT-<highway>-<direction>`, analog and DMR together: 2m-Call, pinned leads, the RepeaterBook highway export's wide-coverage FM repeaters in direction of travel (only in builds with website exports), and the PNWDigital sites for that highway from `Digital-Others__Corridors.csv` on the wide-area talkgroup (I-5 1 on I-5, Washington 1 elsewhere), FM and DMR together ordered by location in the direction of travel. US-12 and I-84 have no DMR sites yet. |
 | Ham Simplex, NOAA Wx, Beachnet | `k7abd/` |
 | RX NIFOG/MA/NPS, RX Biz/Mar/GMRS, ACS - GMRS | receive only (TX Prohibit On) |
 
@@ -95,12 +96,13 @@ Every build deletes the RepeaterBook API responses (dzcb's `repeaters_*.json` ca
 
 If you'd rather not apply for API access, the regions can be built locally from RepeaterBook's own website exports. Those are allowed for a logged-in member's personal, non-commercial use and may not be shared, so this route is local only: never commit the exports, put them in a GitHub secret, or publish a build made from them.
 
-1. On repeaterbook.com, logged in, run a proximity search for each region below, limited to the 2 m, 1.25 m and 70 cm bands and on-air repeaters. dzcb applies the analog and region rules itself, and overlapping searches are merged. Custom CSV has no open/closed column, so remove private and closed repeaters from the exports by hand.
-2. Export each result with **Custom CSV** (offered to subscribers). Include at least Callsign, Frequency, Input Frequency, PL Tone, TSQ Tone, City, Landmark, State, Latitude and Longitude, and FM (analog). Add Use and Operational Status if they're offered; otherwise closed and off-air repeaters can't be filtered out (the build warns), so list any you find in `exclude.csv`. CHIRP, TravelPlus, KML/GPX and the Anytone export don't work: they lack coordinates or tones.
+1. On repeaterbook.com, logged in, search every repeater in WA, OR and ID, limited to the 2 m, 1.25 m and 70 cm bands, the FM and DMR modes, open repeaters and on-air status. One statewide export is enough: dzcb cuts the regions out of it with the centers and radii in `input/common/prox.csv` (table below), keeps analog-capable repeaters for them, and uses the DMR listings to place the highway DMR sites. Changing a region needs no new search. Custom CSV has no open/closed column, so if your search can't filter on it, remove private and closed repeaters from the export by hand. Several files also work (e.g. one per state); overlapping rows are merged.
+2. Export the result with **Custom CSV** (offered to subscribers). Include at least Callsign, Frequency, Input Frequency, PL Tone, TSQ Tone, City, Landmark, State, Latitude and Longitude, and FM (analog). Add Use and Operational Status if they're offered; otherwise closed and off-air repeaters can't be filtered out (the build warns), so list any you find in `exclude.csv`. CHIRP, TravelPlus, KML/GPX and the Anytone export don't work: they lack coordinates or tones.
 3. For the highway zones, export each RepeaterBook named-highway listing (these list only wide-coverage repeaters, already in direction of travel) the same way, into `input/common/repeaterbook/routes/` with the file names in `input/common/routes.csv` (e.g. `Route-wa-I-5-n2s.csv`). RepeaterBook exports a highway one state at a time: to extend a zone into another state, add a row with the same Zone Name and that state's file (e.g. `RT-I5-N2S,routes/Route-or-I-5-n2s.csv,…`); rows are joined in order, without duplicates. A missing file is skipped. Highway zones only come from exports; the API has no route search.
-4. Save the region files in `input/common/repeaterbook/` and build as usual (`tox`) with no token set. That folder is git-ignored apart from its README, and the public CI build fails if an export is ever committed there.
+   To order the DMR sites among the FM repeaters, the build looks up each site listed in `input/common/dmr_sites.csv` by call sign, frequency and city; sites it can't place keep their list order and are named in a build warning. A site can instead get Lat/Long in `dmr_sites.csv`, but only from a public source, never copied from RepeaterBook.
+4. Save the statewide export in `input/common/repeaterbook/` (e.g. `PNW-all.csv`) and build as usual (`tox`) with no token set. That folder is git-ignored apart from its README, and the public CI build fails if an export is ever committed there.
 
-| Search | Center (lat, long) | Nearest town | Radius |
+| Region | Center (lat, long) | Nearest town | Radius |
 |---|---|---|---|
 | R1 Seattle | 47.6100, -122.2500 | Bellevue, WA | 30 mi |
 | R2 North Sound | 48.4200, -122.3300 | Mount Vernon, WA | 50 mi |
@@ -111,7 +113,7 @@ If you'd rather not apply for API access, the regions can be built locally from 
 | R7 Tri-Cities | 46.2500, -119.2500 | Pasco, WA | 50 mi |
 | R8 Spokane/NE | 47.6600, -117.4300 | Spokane, WA | 70 mi |
 
-These match `input/common/prox.csv`; if you change a region there, change its search too. Rows outside WA, OR and ID (BC, from R2 and R4) are dropped. A token, when set, takes precedence over the exports. The build's intermediate files are purged as usual; the exports themselves are inputs and stay until you delete them, so re-export when they get stale.
+These come from `input/common/prox.csv`; edit a region there. Rows outside WA, OR and ID are dropped. A token, when set, takes precedence over the exports. The build's intermediate files are purged as usual; the exports themselves are inputs and stay until you delete them, so re-export when they get stale.
 
 Region data courtesy of RepeaterBook.com.
 

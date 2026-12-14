@@ -1,15 +1,18 @@
 """
 Shared CodeplugRecipe for the Anytone and OpenGD77 builds.
 
-Adds the national 2 m calling channel to every analog zone, including the
-RepeaterBook region zones dzcb generates at build time.
+Makes the national 2 m calling channel the first channel of each highway
+(RT-) zone, and orders each highway zone's FM and DMR channels together by
+location in the direction of travel.
 """
 import csv
 import os
 import shutil
 from pathlib import Path
 
+import attr
 from dzcb import appdir
+from dzcb import repeaterbook
 from dzcb.recipe import CodeplugRecipe
 
 COMMON = Path(__file__).parent
@@ -84,7 +87,171 @@ def purge_repeaterbook_data(output_root):
         intermediate.unlink()
 
 
+# Where the DMR sites in Digital-Others__Corridors.csv are: each is matched to
+# a RepeaterBook export row (Callsign, Frequency, City) for its coordinates,
+# or has its own Lat/Long (from a public source, never RepeaterBook)
+DMR_SITES = COMMON / "dmr_sites.csv"
+EXPORTS = COMMON / "repeaterbook"
+NAME_FORMAT = "{Callsign} {Nearest City} {Landmark}"
+# sort key per highway direction (zone names end in -N2S, -W2E, ...)
+DIRECTIONS = {
+    "N2S": lambda lat, lon: -lat,
+    "S2N": lambda lat, lon: lat,
+    "W2E": lambda lat, lon: lon,
+    "E2W": lambda lat, lon: -lon,
+}
+
+
+def _coords(repeater):
+    try:
+        return float(repeater["Lat"]), float(repeater["Long"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def channel_positions(exports_dir=EXPORTS, dmr_sites=DMR_SITES, name_format=NAME_FORMAT):
+    """
+    Channel name -> (lat, long) for highway zone ordering: FM channels from
+    the RepeaterBook exports (by their generated name), DMR sites from
+    dmr_sites.csv. Coordinates stay in memory; nothing is written.
+    """
+    exports_dir = Path(exports_dir)
+    pool = []
+    if exports_dir.is_dir():
+        for path in sorted(exports_dir.rglob("*.csv")):
+            try:
+                pool.extend(repeaterbook.iter_export_repeaters(path))
+            except repeaterbook.RepeaterbookError:
+                continue
+    positions = {}
+    for r in pool:
+        where = _coords(r)
+        if where:
+            positions.setdefault(name_format.format(**r).strip(), where)
+    # dzcb merges channels with identical RF settings, so a highway repeater
+    # can appear under another file's name (e.g. an ACS channel); fall back
+    # to its frequency pair, from the highway exports only
+    routes_dir = exports_dir / "routes"
+    if routes_dir.is_dir():
+        by_rf = {}
+        for path in sorted(routes_dir.glob("*.csv")):
+            for r in repeaterbook.iter_export_repeaters(path):
+                where = _coords(r)
+                try:
+                    rf = (round(float(r["Frequency"]), 4), round(float(r["Input Freq"] or r["Frequency"]), 4))
+                except ValueError:
+                    continue
+                if where:
+                    by_rf.setdefault(rf, set()).add(where)
+        for rf, wheres in by_rf.items():
+            if len(wheres) == 1:
+                positions[rf] = next(iter(wheres))
+    if Path(dmr_sites).is_file():
+        with Path(dmr_sites).open(newline="") as f:
+            for site in csv.DictReader(f):
+                name = site["Channel Name"]
+                if site.get("Lat") and site.get("Long"):
+                    positions[name] = (float(site["Lat"]), float(site["Long"]))
+                    continue
+                city = (site.get("City") or "").strip().lower()
+                for r in pool:
+                    if repeaterbook.same_repeater(r, site["Callsign"], site["Frequency"]) and (
+                        not city or r.get("Nearest City", "").strip().lower() == city
+                    ):
+                        where = _coords(r)
+                        if where:
+                            positions[name] = where
+                            break
+    return positions
+
+
+def lead_count(zone_name, leads_csv=None):
+    """2m-Call plus the zone's pinned leads: the fixed block at the top."""
+    leads_csv = leads_csv or COMMON / "leads.csv"
+    with Path(leads_csv).open(newline="") as f:
+        return 1 + sum(1 for r in csv.DictReader(f) if r["Zone Name"] == zone_name)
+
+
+def _rf(ch):
+    try:
+        return (round(float(ch.frequency), 4), round(float(ch.transmit_frequency), 4))
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def position_of(ch, positions):
+    return positions.get(ch.name) or positions.get(_rf(ch))
+
+
+def order_by_location(channels, key, positions, fixed):
+    """
+    Keep the first `fixed` channels, then sort the rest by key(lat, long).
+    A channel without a position keeps its place after the previous channel
+    of the same kind (analog or digital) in the original order. Repeats of
+    a channel (dzcb merges identical RF settings) are dropped.
+    """
+    unique = []
+    for ch in channels:
+        if all(ch is not u for u in unique):
+            unique.append(ch)
+    head, rest = unique[:fixed], unique[fixed:]
+    last = {}
+    keyed = []
+    for ix, ch in enumerate(rest):
+        kind = type(ch).__name__
+        where = position_of(ch, positions)
+        k = key(*where) if where else last.get(kind, float("-inf"))
+        last[kind] = k
+        keyed.append((k, ix, ch))
+    return tuple(head + [ch for _, _, ch in sorted(keyed, key=lambda t: (t[0], t[1]))])
+
+
+def order_route_zones(codeplug, positions=None, zones=None):
+    """Return codeplug with each RT- zone (and its scan list) in location order."""
+    positions = channel_positions() if positions is None else positions
+    zones = route_zones() if zones is None else zones
+    missing = set()
+
+    def reorder(name, channels):
+        key = DIRECTIONS.get(name.rsplit("-", 1)[-1])
+        if name not in zones or key is None:
+            return channels
+        fixed = lead_count(name)
+        missing.update(
+            ch.name for ch in channels[fixed:] if position_of(ch, positions) is None
+        )
+        return order_by_location(channels, key, positions, fixed)
+
+    new_zones = [
+        attr.evolve(
+            z,
+            channels_a=reorder(z.name, z.channels_a),
+            channels_b=reorder(z.name, z.channels_b),
+        )
+        for z in codeplug.zones
+    ]
+    new_scanlists = [
+        attr.evolve(sl, channels=reorder(sl.name, tuple(sl.channels)))
+        for sl in codeplug.scanlists
+    ]
+    if missing:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "No location for %s highway channel(s), kept in list order: %s",
+            len(missing),
+            ", ".join(sorted(missing)),
+        )
+    return attr.evolve(codeplug, zones=new_zones, scanlists=new_scanlists)
+
+
 class Recipe(CodeplugRecipe):
+    def build_codeplug(self):
+        super().build_codeplug()
+        # FM (RepeaterBook) and DMR (PNWDigital) channels by location along
+        # each highway, after 2m-Call and the pinned leads
+        self._codeplug = order_route_zones(self._codeplug)
+
     def source(self):
         # dzcb never empties its cache, so K7ABD files from earlier builds
         # (renamed zones, RepeaterBook regions) would leak into this one
@@ -124,6 +291,9 @@ def recipe(**kwargs):
         source_repeaterbook_proximity=COMMON / "prox.csv",
         # highway zones from exports in repeaterbook/routes/, in direction of travel
         source_repeaterbook_routes=COMMON / "routes.csv",
+        # RT- zones: FM repeaters from routes.csv, then the DMR sites in
+        # Digital-Others__Corridors.csv with the same zone name
+        merge_zones=True,
         # repeaters pinned first in a region or highway zone (local knowledge)
         repeaterbook_leads=COMMON / "leads.csv",
         repeaterbook_states=["washington", "oregon", "idaho"],

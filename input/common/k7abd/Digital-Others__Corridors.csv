@@ -1,42 +1,41 @@
 Zone,Channel Name,Power,RX Freq,TX Freq,Color Code,Talk Group,TimeSlot,Call Type,TX Permit,Comment
-I-5 North,SeaMuseum I-5,High,444.1625,449.1625,1,I-5 1,1,Group Call,Same Color Code,PNWDigital SMF
-I-5 North,Haystack I-5,High,444.4,449.4,1,I-5 1,1,Group Call,Same Color Code,PNWDigital SUL
-I-5 North,TulalipE I-5,High,442.35,447.35,1,I-5 1,1,Group Call,Same Color Code,PNWDigital TLE
-I-5 North,Bham UHF I-5,High,440.925,445.925,1,I-5 1,1,Group Call,Same Color Code,PNWDigital BEU
-I-5 North,Bham VHF I-5,High,146.5,147.5,1,I-5 1,1,Group Call,Same Color Code,PNWDigital BEV
-I-5 South,SeaMuseum I-5,High,444.1625,449.1625,1,I-5 1,1,Group Call,Same Color Code,PNWDigital SMF
-I-5 South,Ruston I-5,High,440.725,445.725,1,I-5 1,1,Group Call,Same Color Code,PNWDigital TAR
-I-5 South,Baldi U I-5,High,441.35,446.35,1,I-5 1,1,Group Call,Same Color Code,PNWDigital TBU
-I-5 South,Baldi V I-5,High,146.4375,147.4375,1,I-5 1,1,Group Call,Same Color Code,PNWDigital TBV
-I-5 South,BawFaw I-5,High,146.5,147.5,1,I-5 1,1,Group Call,Same Color Code,PNWDigital CHB
-I-5 South,Kelso I-5,High,444.7125,449.7125,1,I-5 1,1,Group Call,Same Color Code,PNWDigital KEC
-I-5 South,Longview I-5,High,441.7,446.7,1,I-5 1,1,Group Call,Same Color Code,PNWDigital LVR
-I-5 South,Ariel I-5,High,147.4125,146.4125,1,I-5 1,1,Group Call,Same Color Code,PNWDigital ARA
-I-5 South,Sylvan I-5,High,440.5125,445.5125,1,I-5 1,1,Group Call,Same Color Code,PNWDigital POS
-I-5 South,MtScott I-5,High,441.325,446.325,7,I-5 1,1,Group Call,Same Color Code,PNWDigital POM
-I-5 South,PPMC I-5,High,444.8375,449.8375,7,I-5 1,1,Group Call,Same Color Code,PNWDigital POP
-I-5 South,SalemPros I-5,High,441.275,446.275,1,I-5 1,1,Group Call,Same Color Code,PNWDigital SPH
-I-5 South,Popcorn I-5,High,145.35,144.75,1,I-5 1,1,Group Call,Same Color Code,PNWDigital SLP
-I-90 East,CougarU WA1,High,441.2875,446.2875,1,Washington 1,1,Group Call,Same Color Code,PNWDigital BVC
-I-90 East,CougarV WA1,High,147.025,147.625,1,Washington 1,1,Group Call,Same Color Code,PNWDigital BVV
-I-90 East,WTiger2 U WA1,High,440.3375,445.3375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital STU
-I-90 East,WTiger2 V WA1,High,146.5,147.5,1,Washington 1,1,Group Call,Same Color Code,PNWDigital STV
-I-90 East,Ellens V WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital ELV
-I-90 East,NaneumU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU
-I-90 East,NaneumV WA1,High,146.4875,147.4875,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMV
-I-90 East,Beasley WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital EPB
-I-90 East,SpkVly WA1,High,147.4625,146.4625,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SRv
-I-90 East,Krell U WA1,High,444.125,449.125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SKU
-I-90 East,Lookout U WA1,High,444.15,449.15,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SPL
-US-2/97,Haystack WA1,High,444.4,449.4,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SUL
-US-2/97,Wenatchee WA1,High,443.75,448.75,1,Washington 1,1,Group Call,Same Color Code,PNWDigital WEN
-US-2/97,Winthrop WA1,High,145.125,147.925,3,Washington 1,1,Group Call,Same Color Code,PNWDigital WRZ
-I-82/395,Ellens V WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital ELV
-I-82/395,NaneumU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU
-I-82/395,NaneumV WA1,High,146.4875,147.4875,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMV
-I-82/395,Yakima WA1,High,147.12,147.72,1,Washington 1,1,Group Call,Same Color Code,PNWDigital YAK
-I-82/395,Prosser WA1,High,147.38,146.78,1,Washington 1,1,Group Call,Same Color Code,PNWDigital PHH
-I-82/395,TriCity U WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital TRU
-I-82/395,TriCity V WA1,High,146.425,147.425,1,Washington 1,1,Group Call,Same Color Code,PNWDigital TRV
-I-82/395,SpkVly WA1,High,147.4625,146.4625,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SRv
-I-82/395,Krell U WA1,High,444.125,449.125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SKU
+RT-I5-N2S,Bham VHF I-5,High,146.5,147.5,1,I-5 1,1,Group Call,Same Color Code,PNWDigital BEV
+RT-I5-N2S,Bham UHF I-5,High,440.925,445.925,1,I-5 1,1,Group Call,Same Color Code,PNWDigital BEU
+RT-I5-N2S,TulalipE I-5,High,442.35,447.35,1,I-5 1,1,Group Call,Same Color Code,PNWDigital TLE
+RT-I5-N2S,Haystack I-5,High,444.4,449.4,1,I-5 1,1,Group Call,Same Color Code,PNWDigital SUL
+RT-I5-N2S,SeaMuseum I-5,High,444.1625,449.1625,1,I-5 1,1,Group Call,Same Color Code,PNWDigital SMF
+RT-I5-N2S,Ruston I-5,High,440.725,445.725,1,I-5 1,1,Group Call,Same Color Code,PNWDigital TAR
+RT-I5-N2S,Baldi U I-5,High,441.35,446.35,1,I-5 1,1,Group Call,Same Color Code,PNWDigital TBU
+RT-I5-N2S,Baldi V I-5,High,146.4375,147.4375,1,I-5 1,1,Group Call,Same Color Code,PNWDigital TBV
+RT-I5-N2S,BawFaw I-5,High,146.5,147.5,1,I-5 1,1,Group Call,Same Color Code,PNWDigital CHB
+RT-I5-N2S,Kelso I-5,High,444.7125,449.7125,1,I-5 1,1,Group Call,Same Color Code,PNWDigital KEC
+RT-I5-N2S,Longview I-5,High,441.7,446.7,1,I-5 1,1,Group Call,Same Color Code,PNWDigital LVR
+RT-I5-N2S,Ariel I-5,High,147.4125,146.4125,1,I-5 1,1,Group Call,Same Color Code,PNWDigital ARA
+RT-I5-N2S,Sylvan I-5,High,440.5125,445.5125,1,I-5 1,1,Group Call,Same Color Code,PNWDigital POS
+RT-I5-N2S,MtScott I-5,High,441.325,446.325,7,I-5 1,1,Group Call,Same Color Code,PNWDigital POM
+RT-I5-N2S,PPMC I-5,High,444.8375,449.8375,7,I-5 1,1,Group Call,Same Color Code,PNWDigital POP
+RT-I5-N2S,SalemPros I-5,High,441.275,446.275,1,I-5 1,1,Group Call,Same Color Code,PNWDigital SPH
+RT-I5-N2S,Popcorn I-5,High,145.35,144.75,1,I-5 1,1,Group Call,Same Color Code,PNWDigital SLP
+RT-I90-W2E,CougarU WA1,High,441.2875,446.2875,1,Washington 1,1,Group Call,Same Color Code,PNWDigital BVC
+RT-I90-W2E,CougarV WA1,High,147.025,147.625,1,Washington 1,1,Group Call,Same Color Code,PNWDigital BVV
+RT-I90-W2E,WTiger2 U WA1,High,440.3375,445.3375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital STU
+RT-I90-W2E,WTiger2 V WA1,High,146.5,147.5,1,Washington 1,1,Group Call,Same Color Code,PNWDigital STV
+RT-I90-W2E,Ellensb/Beas WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital ELV+EPB
+RT-I90-W2E,NaneumU/TriU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU+TRU
+RT-I90-W2E,NaneumV WA1,High,146.4875,147.4875,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMV
+RT-I90-W2E,SpkVly WA1,High,147.4625,146.4625,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SRv
+RT-I90-W2E,Krell U WA1,High,444.125,449.125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SKU
+RT-I90-W2E,Lookout U WA1,High,444.15,449.15,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SPL
+RT-US2-W2E,Haystack WA1,High,444.4,449.4,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SUL
+RT-US2-W2E,Wenatchee WA1,High,443.75,448.75,1,Washington 1,1,Group Call,Same Color Code,PNWDigital WEN
+RT-US2-W2E,Winthrop WA1,High,145.125,147.925,3,Washington 1,1,Group Call,Same Color Code,PNWDigital WRZ
+RT-I82-W2E,Ellensb/Beas WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital ELV+EPB
+RT-I82-W2E,NaneumU/TriU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU+TRU
+RT-I82-W2E,NaneumV WA1,High,146.4875,147.4875,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMV
+RT-I82-W2E,Yakima WA1,High,147.12,147.72,1,Washington 1,1,Group Call,Same Color Code,PNWDigital YAK
+RT-I82-W2E,Prosser WA1,High,147.38,146.78,1,Washington 1,1,Group Call,Same Color Code,PNWDigital PHH
+RT-I82-W2E,TriCity V WA1,High,146.425,147.425,1,Washington 1,1,Group Call,Same Color Code,PNWDigital TRV
+RT-US395-N2S,Krell U WA1,High,444.125,449.125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SKU
+RT-US395-N2S,SpkVly WA1,High,147.4625,146.4625,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SRv
+RT-US395-N2S,NaneumU/TriU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU+TRU
+RT-US395-N2S,TriCity V WA1,High,146.425,147.425,1,Washington 1,1,Group Call,Same Color Code,PNWDigital TRV
