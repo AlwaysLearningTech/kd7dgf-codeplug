@@ -1,6 +1,6 @@
 # kd7dgf-codeplug
 
-Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.5`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#101](https://github.com/mycodeplug/dzcb/pulls).
+Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.6`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#101](https://github.com/mycodeplug/dzcb/pulls).
 
 ## Radios and outputs
 
@@ -47,8 +47,7 @@ input/
 | WW7MST | `Analog__WW7MST.csv` |
 | Seattle/*, Sea *, Bellevu/Cougar*, statewide sites | PNWDigital and SeattleDMR feeds |
 | Seattle DMR+ | `Digital-Others__Seattle-DMR-Extra.csv`, RepeaterBook DMR repeaters not in either feed |
-| I-5 North, I-5 South, I-90 East, US-2/97, I-82/395 | `Digital-Others__Corridors.csv`, PNWDigital sites in direction of travel |
-| RT-I5-N2S, RT-I90-W2E, RT-US2-W2E, RT-US12-W2E, RT-I82-W2E, RT-US395-N2S, RT-I84-W2E | RepeaterBook highway exports (wide-coverage analog), in direction of travel (`RT-<highway>-<direction>`; only in builds with website exports) |
+| RT-I5-N2S, RT-I90-W2E, RT-US2-W2E, RT-US12-W2E, RT-I82-W2E, RT-US395-N2S, RT-I84-W2E | Highway zones, `RT-<highway>-<direction>`, analog and DMR together: 2m-Call, pinned leads, the RepeaterBook highway export's wide-coverage FM repeaters in direction of travel (only in builds with website exports), then the PNWDigital sites for that highway from `Digital-Others__Corridors.csv`, also in direction of travel, on the wide-area talkgroup (I-5 1 on I-5, Washington 1 elsewhere). US-12 and I-84 have no DMR sites yet. |
 | Ham Simplex, NOAA Wx, Beachnet | `k7abd/` |
 | RX NIFOG/MA/NPS, RX Biz/Mar/GMRS, ACS - GMRS | receive only (TX Prohibit On) |
 
