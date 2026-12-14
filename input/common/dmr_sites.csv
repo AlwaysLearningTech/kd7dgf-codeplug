@@ -1,0 +1,36 @@
+Channel Name,Callsign,Frequency,City,Lat,Long,Note
+Bham VHF I-5,,146.5,,,,PNWDigital BEV
+Bham UHF I-5,AF7PR,440.925,Bellingham,,,PNWDigital BEU
+TulalipE I-5,,442.35,,,,PNWDigital TLE
+Haystack I-5,,444.4,,,,PNWDigital SUL
+SeaMuseum I-5,,444.1625,,,,PNWDigital SMF
+Ruston I-5,WA7DMR,440.725,Tacoma,,,PNWDigital TAR
+Baldi U I-5,WA7DMR,441.35,Enumclaw,,,PNWDigital TBU
+Baldi V I-5,,146.4375,,,,PNWDigital TBV
+BawFaw I-5,WA7DMR,146.5,Chehalis,,,PNWDigital CHB
+Kelso I-5,N3EG,444.7125,Longview,,,PNWDigital KEC
+Longview I-5,N3EG,441.7,Rainier,,,PNWDigital LVR
+Ariel I-5,WA7DMR,147.4125,Ariel,,,PNWDigital ARA
+Sylvan I-5,K7RPT,440.5125,Portland,,,PNWDigital POS
+MtScott I-5,KA7AGH,441.325,Clackamas,,,PNWDigital POM
+PPMC I-5,WA7HAA,444.8375,Portland,,,PNWDigital POP
+SalemPros I-5,,441.275,,,,PNWDigital SPH
+Popcorn I-5,,145.35,,,,PNWDigital SLP
+CougarU WA1,N7ERP,441.2875,Bellevue,,,PNWDigital BVC
+CougarV WA1,,147.025,,,,PNWDigital BVV
+WTiger2 U WA1,,440.3375,,,,PNWDigital STU
+WTiger2 V WA1,,146.5,,,,PNWDigital STV
+Ellens V WA1,,147.4125,,,,PNWDigital ELV
+NaneumU WA1,,440.7375,,,,PNWDigital NMU
+NaneumV WA1,WA7DMR,146.4875,Kittitas,,,PNWDigital NMV
+Beasley WA1,,147.4125,,,,PNWDigital EPB
+SpkVly WA1,,147.4625,,,,PNWDigital SRv
+Krell U WA1,,444.125,,,,PNWDigital SKU
+Lookout U WA1,KC7AAD,444.15,Spokane,,,PNWDigital SPL
+Haystack WA1,,444.4,,,,PNWDigital SUL
+Wenatchee WA1,,443.75,,,,PNWDigital WEN
+Winthrop WA1,,145.125,,,,PNWDigital WRZ
+Yakima WA1,WA7SAR,147.12,Moxee City,,,PNWDigital YAK
+Prosser WA1,,147.38,,,,PNWDigital PHH
+TriCity U WA1,WA7DMR,440.7375,Kennewick,,,PNWDigital TRU
+TriCity V WA1,WA7DMR,146.425,Kennewick,,,PNWDigital TRV
