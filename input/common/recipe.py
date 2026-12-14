@@ -124,6 +124,8 @@ def recipe(**kwargs):
         source_repeaterbook_proximity=COMMON / "prox.csv",
         # highway zones from exports in repeaterbook/routes/, in direction of travel
         source_repeaterbook_routes=COMMON / "routes.csv",
+        # repeaters pinned first in a region or highway zone (local knowledge)
+        repeaterbook_leads=COMMON / "leads.csv",
         repeaterbook_states=["washington", "oregon", "idaho"],
         repeaterbook_name_format="{Callsign} {Nearest City} {Landmark}",
         # git-ignored Custom CSV exports, used only when no API token is set

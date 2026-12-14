@@ -15,6 +15,7 @@ Codeplug inputs for Anytone 578 (CPS 1.22, firmware 2.09), 878 (CPS 4.00), 890 (
 - `input/common/recipe.py` holds the shared `CodeplugRecipe` settings. At build time it clears `OUTPUT/*/cache`, inserts `2m-Call 146.520` (defined in `Analog__Ham_Simplex_Channels.csv`) as the first channel of each highway FM zone in `routes.csv` (no other zones), and purges RepeaterBook data when the build ends. Never add that channel to other CSVs.
 - `.github/workflows/codeplugs.yml`: `build` (public, no token), `build-full` (token from the main-only `repeaterbook` environment, output encrypted to `vars.AGE_RECIPIENT`), `upload` (release ZIP of the public build).
 - `k7abd/Analog__*.csv`, `Digital-Others__*.csv` and `Talkgroups__*.csv` are hand-maintained. PNWDigital and SeattleDMR zones come from the network feeds, so change those with `exclude.csv` / `order.csv` / `replacements.csv`, never by copying feed rows in.
+- `leads.csv` pins repeaters first in region (`R1`…) and highway (`RT-…`) zones; it holds only call signs, frequencies and notes, never RepeaterBook rows. `routes.csv` maps highway zones to exports in `repeaterbook/routes/`; several rows per zone join state exports.
 - `order.csv` pins `R1`–`R8` first. GPS Roaming points refer to zones by index, so never insert zones above them.
 
 ## Rules
