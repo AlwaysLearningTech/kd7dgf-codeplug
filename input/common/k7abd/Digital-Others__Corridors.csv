@@ -20,24 +20,22 @@ RT-I90-W2E,CougarU WA1,High,441.2875,446.2875,1,Washington 1,1,Group Call,Same C
 RT-I90-W2E,CougarV WA1,High,147.025,147.625,1,Washington 1,1,Group Call,Same Color Code,PNWDigital BVV
 RT-I90-W2E,WTiger2 U WA1,High,440.3375,445.3375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital STU
 RT-I90-W2E,WTiger2 V WA1,High,146.5,147.5,1,Washington 1,1,Group Call,Same Color Code,PNWDigital STV
-RT-I90-W2E,Ellens V WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital ELV
-RT-I90-W2E,NaneumU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU
+RT-I90-W2E,Ellensb/Beas WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital ELV+EPB
+RT-I90-W2E,NaneumU/TriU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU+TRU
 RT-I90-W2E,NaneumV WA1,High,146.4875,147.4875,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMV
-RT-I90-W2E,Beasley WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital EPB
 RT-I90-W2E,SpkVly WA1,High,147.4625,146.4625,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SRv
 RT-I90-W2E,Krell U WA1,High,444.125,449.125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SKU
 RT-I90-W2E,Lookout U WA1,High,444.15,449.15,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SPL
 RT-US2-W2E,Haystack WA1,High,444.4,449.4,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SUL
 RT-US2-W2E,Wenatchee WA1,High,443.75,448.75,1,Washington 1,1,Group Call,Same Color Code,PNWDigital WEN
 RT-US2-W2E,Winthrop WA1,High,145.125,147.925,3,Washington 1,1,Group Call,Same Color Code,PNWDigital WRZ
-RT-I82-W2E,Ellens V WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital ELV
-RT-I82-W2E,NaneumU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU
+RT-I82-W2E,Ellensb/Beas WA1,High,147.4125,146.4125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital ELV+EPB
+RT-I82-W2E,NaneumU/TriU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU+TRU
 RT-I82-W2E,NaneumV WA1,High,146.4875,147.4875,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMV
 RT-I82-W2E,Yakima WA1,High,147.12,147.72,1,Washington 1,1,Group Call,Same Color Code,PNWDigital YAK
 RT-I82-W2E,Prosser WA1,High,147.38,146.78,1,Washington 1,1,Group Call,Same Color Code,PNWDigital PHH
-RT-I82-W2E,TriCity U WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital TRU
 RT-I82-W2E,TriCity V WA1,High,146.425,147.425,1,Washington 1,1,Group Call,Same Color Code,PNWDigital TRV
 RT-US395-N2S,Krell U WA1,High,444.125,449.125,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SKU
 RT-US395-N2S,SpkVly WA1,High,147.4625,146.4625,1,Washington 1,1,Group Call,Same Color Code,PNWDigital SRv
-RT-US395-N2S,TriCity U WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital TRU
+RT-US395-N2S,NaneumU/TriU WA1,High,440.7375,445.7375,1,Washington 1,1,Group Call,Same Color Code,PNWDigital NMU+TRU
 RT-US395-N2S,TriCity V WA1,High,146.425,147.425,1,Washington 1,1,Group Call,Same Color Code,PNWDigital TRV
