@@ -1,22 +1,22 @@
 {
     "Mon Seattle": [
-        "V01PSR PSRG",
-        "U01CLM Columbia",
-        "U03BH1 Beacon 1",
-        "U05CH1 CapHill 1",
-        "U09LFP LFP",
+        "V01PSR-PSRG",
+        "U01CLM-Columbia",
+        "U03BH1-Beacon Hi",
+        "U05CH1-Capitol H",
+        "U09LFP-Lake Fore",
         "MST VAMC VHF",
         "MST VAMC UHF",
-        "V21652 Call",
-        "U27600 Call",
+        "V21652-Simplex C",
+        "U27600-Simplex C",
         "2m-Call 146.520"
     ],
     "Mon MST": [
         "MST VAMC VHF",
         "MST VAMC UHF",
         "MST St Peter",
-        "U43MSN MST UWMC",
-        "U44MST MST TacGn",
+        "U43MSN-MST UWMC",
+        "U44MST-MST Tacom",
         "2m-Call 146.520"
     ]
 }

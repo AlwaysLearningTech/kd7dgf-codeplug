@@ -31,7 +31,7 @@ input/
     exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
     replacements.csv      name replacements (regex)
     scanlists.json        extra scan lists
-    recipe.py             shared build settings; adds 2m-Call, purges RepeaterBook data
+    recipe.py             shared build settings; adds 2m-Call to highway zones, purges RepeaterBook data
   Anytone/generate.py     578 / 878 / 890
   OpenGD77/generate.py    GB3GF + dmrconfig
   generate_all.py         builds every radio; use this, not the per-radio scripts
@@ -42,20 +42,20 @@ input/
 | Zones | Source |
 | --- | --- |
 | R1 Seattle … R8 Spokane/NE | RepeaterBook, analog-capable, 8 non-overlapping regions (only in builds with a token or website exports) |
-| ACS Rptrs, ACS Simplex, ACS Regional, ACS Data | `Analog__W7ACS.csv`, from the ACS ICS-217A (2025-09-17) |
+| ACS - UHF, ACS - VHF, ACS - 1.25m, ACS - Narrow, ACS - Data | `Analog__W7ACS.csv`, from the ACS ICS-217A (2025-09-17), by band. 6 m data channels are in the file but no radio here tunes them, so the build drops them; the 878 and 890 also drop ACS - 1.25m |
 | WW7MST | `Analog__WW7MST.csv` |
 | Seattle/*, Sea *, Bellevu/Cougar*, statewide sites | PNWDigital and SeattleDMR feeds |
 | Seattle DMR+ | `Digital-Others__Seattle-DMR-Extra.csv`, RepeaterBook DMR repeaters not in either feed |
 | I-5 North, I-5 South, I-90 East, US-2/97, I-82/395 | `Digital-Others__Corridors.csv`, PNWDigital sites in direction of travel |
 | I-5 FM N-S, I-90 FM W-E, US-2 FM W-E, US-12 FM W-E, I-82 FM W-E, US-395 FM N-S, I-84 FM W-E | RepeaterBook highway exports (wide-coverage analog), in direction of travel (only in builds with website exports) |
 | Ham Simplex, NOAA Wx, Beachnet | `k7abd/` |
-| RX NIFOG/MA/NPS, RX Biz/Mar/GMRS, ACS GMRS | receive only (TX Prohibit On) |
+| RX NIFOG/MA/NPS, RX Biz/Mar/GMRS, ACS - GMRS | receive only (TX Prohibit On) |
 
 GMRS/FRS channels are receive only: these radios are not Part 95 certified.
 
 Each region starts with its two help-first repeaters (prox.csv `Lead`): the ones most likely to have someone listening, for example in the middle of the night, scored on wide-area coverage, ARES/RACES/SKYWARN use and links to EchoLink/IRLP/AllStar. The rest follow nearest first. The score is a hint from RepeaterBook data, not a promise someone is monitoring; for a real emergency with phone service, call 911 first.
 
-`2m-Call 146.520` comes right after that lead block in every region (second in other analog zones that can transmit), so it is in those zones' scan lists. Zones where every channel is TX Prohibit (NOAA Wx, ACS GMRS and the RX zones) don't get it. `input/common/recipe.py` adds it at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
+`2m-Call 146.520` is the first channel of every highway FM zone (`routes.csv`), so it's the default channel while traveling and is in those zones' scan lists. Other zones don't get it; it's also first in Ham Simplex and in the Mon Seattle and Mon MST scan lists. `input/common/recipe.py` adds it to the highway zones at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
 
 ## Building
 
@@ -118,14 +118,14 @@ Do these in each radio's CPS (578: CPS 1.22, 878: CPS 4.00, 890: CPS 1.05). The 
 - [ ] Read the radio and save the codeplug (`.LST`) first, so you can go back.
 - [ ] Check the Radio ID list has your DMR ID as entry 1. Generated channels leave Radio ID blank, and CPS fills it with that first entry.
 - [ ] Tool > Import all the generated CSVs together. 578: Channel, ContactTalkGroups, Zone, ScanList, GPSRoaming. 878: Channel, TalkGroups, Zone, ScanList, GPSRoaming. 890: Channel, DMRTalkGroups, DMRZone, ScanList, GPSRoaming.
-- [ ] Spot-check before writing: R1 Seattle starts with its two help-first repeaters, then 2m-Call; NOAA Wx, GMRS and the RX zones are TX Prohibit; GPS Roaming has one point per region, R1 to R8.
+- [ ] Spot-check before writing: R1 Seattle starts with its two help-first repeaters; each highway FM zone starts with 2m-Call; NOAA Wx, GMRS and the RX zones are TX Prohibit; GPS Roaming has one point per region, R1 to R8.
 - [ ] Write to the radio, then save the new codeplug (`.LST`) and an export of its CSVs in OneDrive, named with the CPS version and date.
 
 **Once per radio** (Optional Settings and other screens dzcb doesn't generate; an import doesn't change them)
 
 - [ ] Talker Alias **off** (PNWDigital c-Bridge). Repeater channels already have Send Talker Alias off where the radio has that column.
 - [ ] Group Call Hang Time **1000 ms** (PNWDigital).
-- [ ] GPS **on**, and GPS (zone) roaming enabled so the radio switches to the R1–R8 region zone you're in. Menu names differ by model and firmware.
+- [ ] GPS **on**. Leave GPS (zone) roaming **off** for normal use: while it's on the radio disables the sub-channel (B side). Assign it to a programmable function key instead, so you can turn it on when you want the radio to switch to the R1–R8 region you're in. Menu names differ by model and firmware.
 - [ ] First time only, after the first import: open GPS Roaming in CPS and check each point's zone and coordinates against `input/common/prox.csv`. The latitude/longitude minute encoding and whether the zone number counts from 0 or 1 are not yet confirmed against a CPS entry made by hand. If one is off, make one entry in CPS, export it, and update dzcb.
 
 Already handled by the generated files, nothing to set: TX Permit *Same Color Code* on DMR repeater channels, Tx color code (578 TXCC) equal to Rx color code, TX Prohibit on receive-only and GMRS/FRS channels.
@@ -136,6 +136,7 @@ Already handled by the generated files, nothing to set: TX Permit *Same Color Co
 - W7WWI East Tiger 442.025 is left out. It collides with PNWDigital Seattle/Cap Hill 442.025 and is probably a stale RepeaterBook entry.
 - WW7MST: NW Hospital 444.825 and Tacoma General 443.675 are down. T44MST 224.68 isn't on MST's current page. Hospital simplex and ICS-205 channels come from the members site.
 - RepeaterBook API access requested 2026-12-12. The first authenticated run will confirm that responses still carry `Lat`/`Long` (the API wiki's field list doesn't show them; dzcb stops with an error if they're missing), the analog field name (`Analog Capable` per the wiki; dzcb also accepts `FM Analog`), and whether RepeaterBook accepts requests from GitHub's runners.
+- CPS import: confirmed on the 578 (CPS 1.22, 2026-12-13). The 878 (CPS 4.00) and 890 (CPS 1.05) are untested.
 - OpenGD77 CSV columns follow upstream dzcb and haven't been checked against a current OpenGD77 CPS export.
 
 ## Editing
