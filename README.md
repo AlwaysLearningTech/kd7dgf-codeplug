@@ -11,7 +11,7 @@ Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D
 | AT-D890UV | 1.06 | `OUTPUT/Anytone/anytone/890_1_05/` (2 m / 70 cm only; 1.06 reads the 1.05 CSV format) and `OUTPUT/Anytone/anytone_json/890_1_06/` (JSON, see below) |
 | OpenGD77 | — | `OUTPUT/OpenGD77/gb3gf/opengd77/` (CSV import) and `OUTPUT/OpenGD77/dmrconfig/` (`.conf` per radio) |
 
-Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (578: ContactTalkGroups, 890: DMRTalkGroups) CSVs. Talkgroups get State/Country/Remarks from Brandmeister when the Brandmeister talkgroup with that ID has a matching name. When region zones are built (see below), `GPSRoaming.CSV` is written too: the 578 and 890 hold 16 roaming points, the 878 32. A roaming radius is at most 65,535 m (40.7 mi): the radio stores it in 16 bits, so larger regions are capped, with a build warning. Each build removes Anytone folders for CPS formats it no longer writes.
+Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (578: ContactTalkGroups, 890: DMRTalkGroups) CSVs. Talkgroups get State/Country/Remarks from Brandmeister when the Brandmeister talkgroup with that ID has a matching name. When region zones are built (see below), `GPSRoaming.CSV` is written too: the 578 and 890 hold 16 roaming points, the 878 32. A roaming radius is at most 65,535 m (40.7 mi): the radio stores it in 16 bits. A bigger region gets two (or more) points of that radius, each centered on a cluster of the region's repeaters, so R2 and R4–R8 have two each (14 points). Each build removes Anytone folders for CPS formats it no longer writes.
 
 **Digital contacts.** Local builds also write the DMR contact list (578/878: `DigitalContactList.CSV`, 890: `DMRDigitalContactList.CSV`) and the 890's NXDN list (`NXDigitalContactList.CSV`): every RadioID user in WA, OR, ID, MT and AK (`CONTACT_STATES` in `input/common/recipe.py`). RadioID usually has only a first name, so the build fills in missing names from the FCC amateur license database (active licenses held by individuals). Names longer than the radio's 16 characters become first name and last initial. The lists hold people's names and cities, so the public CI build and its release ZIP leave them out (`KD7DGF_DIGITAL_CONTACTS`); the encrypted full build includes them. The downloads are cached by dzcb (RadioID for a day, the FCC's 190 MB file for a week).
 
@@ -38,7 +38,7 @@ input/
     exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
     replacements.csv      name replacements (regex)
     scanlists.json        extra scan lists
-    recipe.py             shared build settings; adds 2m-Call to highway zones, purges RepeaterBook data
+    recipe.py             shared build settings; adds 2m-Call to highway and region zones, purges RepeaterBook data
   Anytone/generate.py     578 / 878 / 890
   OpenGD77/generate.py    GB3GF + dmrconfig
   generate_all.py         builds every radio; use this, not the per-radio scripts
@@ -66,7 +66,7 @@ Each region starts with two lead repeaters, the ones most likely to have someone
 
 The rest follow nearest first. The score is a hint, not a promise someone is monitoring; for a real emergency with phone service, call 911 first.
 
-`2m-Call 146.520` is the first channel of every highway FM zone (`routes.csv`), so it's the default channel while traveling and is in those zones' scan lists. Other zones don't get it; it's also first in Ham Simplex and in the Mon Seattle and Mon MST scan lists. `input/common/recipe.py` adds it to the highway zones at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
+`2m-Call 146.520` is the first channel of every highway FM zone (`routes.csv`), so it's the default channel while traveling and is in those zones' scan lists. It's also the last channel of each region zone (R1–R8). A region's scan list holds only its first 50 channels, so in R1, R3, R5 and R8 (more than 50) it isn't scanned. Zones from the K7ABD inputs don't get it; it's also first in Ham Simplex and in the Mon Seattle and Mon MST scan lists. `input/common/recipe.py` adds it to the highway and region zones at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
 
 ## Building
 
@@ -130,7 +130,7 @@ Do these in each radio's CPS (578: CPS 1.22, 878: CPS 4.00, 890: CPS 1.06). The 
 - [ ] Read the radio and save the codeplug (`.LST`) first, so you can go back.
 - [ ] Check the Radio ID list has your DMR ID as entry 1. Generated channels leave Radio ID blank, and CPS fills it with that first entry.
 - [ ] Tool > Import all the generated CSVs together. 578: Channel, ContactTalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 878: Channel, TalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 890: Channel, DMRTalkGroups, DMRZone, ScanList, GPSRoaming, DMRDigitalContactList, NXDigitalContactList. Or, on the 890, import the JSON codeplug and then the two contact CSVs.
-- [ ] Spot-check before writing: R1 Seattle starts with PSRG (WW7PSR 146.960), R6 with WR7ADX; each highway FM zone starts with 2m-Call; NOAA Wx, GMRS and the RX zones are TX Prohibit; GPS Roaming has one point per region, R1 to R8.
+- [ ] Spot-check before writing: R1 Seattle starts with PSRG (WW7PSR 146.960), R6 with WR7ADX; each highway FM zone starts with 2m-Call; NOAA Wx, GMRS and the RX zones are TX Prohibit; GPS Roaming has R1 to R8 in order: one point for R1 and R3, two for each bigger region.
 - [ ] Write to the radio, then save the new codeplug (`.LST`) and an export of its CSVs in OneDrive, named with the CPS version and date.
 
 **Once per radio** (Optional Settings and other screens dzcb doesn't generate; an import doesn't change them)

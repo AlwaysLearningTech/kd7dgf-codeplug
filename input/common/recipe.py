@@ -1,9 +1,7 @@
 """
 Shared CodeplugRecipe for the Anytone and OpenGD77 builds.
 
-Makes the national 2 m calling channel the first channel of each highway
-(RT-) zone, and orders each highway zone's FM and DMR channels together by
-location in the direction of travel.
+Makes the national 2 m calling channel the first channel of each highway (RT-) zone and the last channel of each region (R1-R8) zone, and orders each highway zone's FM and DMR channels together by location in the direction of travel.
 """
 import csv
 import os
@@ -69,6 +67,39 @@ def add_call_channel_to_route_zones(cache_dir, zones=None):
             out.append(row)
         if not done:
             continue
+        with path.open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(out)
+
+
+def region_zones(prox_csv=None):
+    """Zone names of the RepeaterBook region zones in prox.csv."""
+    prox_csv = prox_csv or COMMON / "prox.csv"
+    with Path(prox_csv).open(newline="") as f:
+        return {r["Zone Name"] for r in csv.DictReader(f)}
+
+
+def add_call_channel_to_region_zones(cache_dir, zones=None):
+    """
+    Make the calling channel the last channel of each region zone (prox.csv).
+    Only the generated region zones get it: zones from the hand-maintained
+    K7ABD inputs never define a region zone name, so they're untouched.
+    """
+    zones = region_zones() if zones is None else zones
+    call = _call_row(cache_dir)
+    for path in sorted(Path(cache_dir).glob("Analog__*.csv")):
+        with path.open(newline="") as f:
+            reader = csv.DictReader(f)
+            fieldnames = reader.fieldnames
+            rows = list(reader)
+        present = [z for z in dict.fromkeys(r[ZONE] for r in rows) if z in zones]
+        if not present:
+            continue
+        out = [r for r in rows if not (r[ZONE] in zones and r[CHANNEL_NAME] == CALL_CHANNEL)]
+        for zone in present:
+            last = max(i for i, r in enumerate(out) if r[ZONE] == zone)
+            out.insert(last + 1, dict(call, **{ZONE: zone}))
         with path.open("w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
@@ -259,6 +290,7 @@ class Recipe(CodeplugRecipe):
             stale.unlink()
         super().source()
         add_call_channel_to_route_zones(self.cache_dir)
+        add_call_channel_to_region_zones(self.cache_dir)
 
     def anytone(self):
         # a build without RepeaterBook regions writes no GPSRoaming.CSV, so
