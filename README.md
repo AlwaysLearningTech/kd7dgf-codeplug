@@ -133,13 +133,13 @@ Region data courtesy of RepeaterBook.com.
 
 ## Loading a radio
 
-Do these in each radio's CPS (578: CPS 1.22, 878: CPS 4.00, 890: CPS 1.06). The generated files are in `OUTPUT/Anytone/anytone/<format>/`, one folder per radio.
+Do these in each radio's CPS (578: CPS 1.22, 878: CPS 4.00, or 4.01 beta for JSON, 890: CPS 1.06). The generated files are in `OUTPUT/Anytone/anytone/<format>/` (CSV) and `OUTPUT/Anytone/anytone_json/<format>/` (JSON), one folder per radio.
 
 **Every time you load a new build**
 
-- [ ] Read the radio and save the codeplug (`.LST`) first, so you can go back.
+- [ ] Plug in the radio and read it in CPS before importing anything, then save the codeplug (`.LST`) so you can go back. Never import into a CPS that hasn't read this radio: after a firmware upgrade or on a new CPS install, CPS needs the radio's own data, and building on its blank defaults may be why the first 890 JSON test (2026-12-17, new VM, no radio read) lost GPS roaming and alert tone settings.
 - [ ] Check the Radio ID list has your DMR ID as entry 1. Generated channels leave Radio ID blank, and CPS fills it with that first entry.
-- [ ] Tool > Import all the generated CSVs together. 578: Channel, ContactTalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 878: Channel, TalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 890: Channel, DMRTalkGroups, DMRZone, ScanList, GPSRoaming, DMRDigitalContactList, NXDigitalContactList. Or, on the 890, import the JSON codeplug (`anytone_json/890_1_06/`) and then the two contact CSVs.
+- [ ] Tool > Import all the generated CSVs together. 578: Channel, ContactTalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 878: Channel, TalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 890: Channel, DMRTalkGroups, DMRZone, ScanList, GPSRoaming, DMRDigitalContactList, NXDigitalContactList. Or import the JSON codeplug instead: 578 `anytone_json/578_1_22/` then DigitalContactList.CSV; 878 `anytone_json/878_4_01/` (CPS 4.01 beta; contacts included); 890 `anytone_json/890_1_06/` (DMR contacts included) then NXDigitalContactList.CSV. After a JSON import, open GPS Roaming and check the radius and minutes aren't 0; if they are, import GPSRoaming.CSV too.
 - [ ] Spot-check before writing: R1 Seattle starts with PSRG (WW7PSR 146.960), R6 with WR7ADX; each highway FM zone starts with 2m-Call; NOAA Wx, GMRS and the RX zones are TX Prohibit; GPS Roaming has R1 to R8 in order: one point for R1 and R3, two for each bigger region.
 - [ ] Write to the radio, then save the new codeplug (`.LST`) and an export of its CSVs in OneDrive, named with the CPS version and date.
 
