@@ -6,7 +6,7 @@ Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D
 
 | Radio | CPS | Output |
 | --- | --- | --- |
-| AT-D578UV III Plus | 1.22 (firmware 2.09) | `OUTPUT/Anytone/anytone/578_1_22/` (includes 1.25 m) |
+| AT-D578UV III Plus | 1.22 (firmware 2.09) | `OUTPUT/Anytone/anytone/578_1_22/` (includes 1.25 m) and `OUTPUT/Anytone/anytone_json/578_1_22/` (JSON, see below) |
 | AT-D878UVII Plus | 4.00 | `OUTPUT/Anytone/anytone/878_4_00/` (2 m / 70 cm only) |
 | AT-D890UV | 1.06 | `OUTPUT/Anytone/anytone/890_1_05/` (2 m / 70 cm only; 1.06 reads the 1.05 CSV format) and `OUTPUT/Anytone/anytone_json/890_1_06/` (JSON, see below) |
 | OpenGD77 | — | `OUTPUT/OpenGD77/gb3gf/opengd77/` (CSV import) and `OUTPUT/OpenGD77/dmrconfig/` (`.conf` per radio) |
@@ -15,15 +15,17 @@ Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (5
 
 **Digital contacts.** Local builds also write the DMR contact list (578/878: `DigitalContactList.CSV`, 890: `DMRDigitalContactList.CSV`) and the 890's NXDN list (`NXDigitalContactList.CSV`): every RadioID user in WA, OR, ID, MT and AK (`CONTACT_STATES` in `input/common/recipe.py`). RadioID usually has only a first name, so the build fills in missing names from the FCC amateur license database (active licenses held by individuals). Names longer than the radio's 16 characters become first name and last initial. The lists hold people's names and cities, so the public CI build and its release ZIP leave them out (`KD7DGF_DIGITAL_CONTACTS`); the encrypted full build includes them. The downloads are cached by dzcb (RadioID for a day, the FCC's 190 MB file for a week).
 
-**890 JSON codeplug.** CPS 1.06 can import and export a codeplug as JSON, which also carries the radio's settings (Optional Settings, keys, APRS, airband zones, Radio IDs, ...). Every build writes `anytone_json/890_1_06/`: the settings in `input/Anytone/settings/` with this build's channels, zones, scan lists, talkgroups and GPS roaming, so one import loads everything and nothing has to be merged by hand. The settings folder holds your callsign, DMR ID and NXDN ID (public on RadioID anyway) and no repeater or contact data.
+**JSON codeplugs (578, 890).** 578 CPS 1.22 and 890 CPS 1.06 can import and export a codeplug as JSON, which also carries the radio's settings (Optional Settings, keys, APRS, airband zones, Radio IDs, ...). Every build writes `anytone_json/578_1_22/` and `anytone_json/890_1_06/`: each radio's settings from `input/Anytone/settings/` with this build's channels, zones, scan lists, talkgroups and GPS roaming, so one import loads everything and nothing has to be merged by hand. The settings folder holds your callsign, DMR ID and NXDN ID (public on RadioID anyway) and no repeater or contact data.
 
-To change a setting: change it in CPS, export JSON, then refresh the folder and commit it:
+The settings are shared between the radios: `settings/common/` holds the 49 files that are the same on every radio (DTMF, 2/5-tone, alert tones, SMS, Radio IDs, most APRS tables, ...), and `settings/D578UV/` and `settings/D890UV/` hold only what differs: Optional Settings (the two models have different settings, and you set some differently, such as the APRS SSID and icon), keys, airband and FM lists, VFOs, and the 890's NXDN, MDC and AM zone tables.
+
+To change a setting: change it in CPS on one radio, export JSON, then refresh the folder and commit it:
 
 ```sh
 python -m dzcb.anytone_json settings "<CPS JSON export folder>" input/Anytone/settings
 ```
 
-That keeps only the settings: the tables the build generates (channels except the VFOs, zones, scan lists, talkgroups, GPS roaming) and contact lists are left out. Some settings point at a zone or channel by position (start-up zone, A/B zone, APRS channel), so check them after zones are added or reordered. The JSON format is meant to move settings between radios, so this is one shared folder rather than a copy per model; it currently comes from the 890, and the 578 and 878 exports will show what, if anything, differs per model. Contact lists aren't in the JSON yet; import the contact CSVs as before.
+That keeps only the settings: the tables the build generates (channels except the VFOs, zones, scan lists, talkgroups, GPS roaming) and contact lists are left out. The other radios' settings stay, and the split into `common/` and model folders is redone: a shared file you change on one radio moves into the model folders until the other radios have it too, so export from each radio after changing a shared setting. Some settings point at a zone or channel by position (start-up zone, A/B zone, APRS channel), so check them after zones are added or reordered. The 878 isn't covered yet; its JSON export would add it. Contact lists aren't in the JSON yet; import the contact CSVs as before.
 
 ## Layout
 
@@ -155,7 +157,7 @@ Already handled by the generated files, nothing to set: TX Permit *Same Color Co
 - W7WWI East Tiger 442.025 is left out. It collides with PNWDigital Seattle/Cap Hill 442.025 and is probably a stale RepeaterBook entry.
 - WW7MST: NW Hospital 444.825 and Tacoma General 443.675 are down. T44MST 224.68 isn't on MST's current page. Hospital simplex and ICS-205 channels come from the members site.
 - RepeaterBook API access requested 2026-12-12. The first authenticated run will confirm that responses still carry `Lat`/`Long` (the API wiki's field list doesn't show them; dzcb stops with an error if they're missing), the analog field name (`Analog Capable` per the wiki; dzcb also accepts `FM Analog`), and whether RepeaterBook accepts requests from GitHub's runners.
-- CPS import: confirmed on the 578 (CPS 1.22, 2026-12-13) and the 890 (CPS 1.06, 2026-12-16, including GPS roaming). The 878 (CPS 4.00) is untested, and so are the contact lists and the JSON codeplug.
+- CPS import: confirmed on the 578 (CPS 1.22, 2026-12-13) and the 890 (CPS 1.06, 2026-12-16, including GPS roaming). The 878 (CPS 4.00) is untested, and so are the contact lists and the JSON codeplugs. dzcb rebuilds the 578 and 890 JSON exports byte for byte from their own CSV exports.
 - JSON contact lists: the 890 JSON export had no contacts, so their JSON layout is unknown. An export after importing the contact CSVs would show it.
 - OpenGD77 CSV columns follow upstream dzcb and haven't been checked against a current OpenGD77 CPS export.
 
