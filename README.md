@@ -1,6 +1,6 @@
 # kd7dgf-codeplug
 
-Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.6`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#101](https://github.com/mycodeplug/dzcb/pulls).
+Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, plus OpenGD77. Built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) (tag `v0.3.11+kd7dgf.8`, branch `kd7dgf/0.3.11`). The fork's changes are offered upstream as [mycodeplug/dzcb#94–#103](https://github.com/mycodeplug/dzcb/pulls).
 
 ## Radios and outputs
 
@@ -8,10 +8,14 @@ Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D
 | --- | --- | --- |
 | AT-D578UV III Plus | 1.22 (firmware 2.09) | `OUTPUT/Anytone/anytone/578_1_22/` (includes 1.25 m) |
 | AT-D878UVII Plus | 4.00 | `OUTPUT/Anytone/anytone/878_4_00/` (2 m / 70 cm only) |
-| AT-D890UV | 1.05 | `OUTPUT/Anytone/anytone/890_1_05/` (2 m / 70 cm only) |
+| AT-D890UV | 1.06 | `OUTPUT/Anytone/anytone/890_1_05/` (2 m / 70 cm only; 1.06 reads the 1.05 CSV format) and `OUTPUT/Anytone/anytone_json/890_1_06/` (JSON, see below) |
 | OpenGD77 | — | `OUTPUT/OpenGD77/gb3gf/opengd77/` (CSV import) and `OUTPUT/OpenGD77/dmrconfig/` (`.conf` per radio) |
 
-Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (578: ContactTalkGroups, 890: DMRTalkGroups) CSVs. Talkgroups get State/Country/Remarks from Brandmeister when the Brandmeister talkgroup with that ID has a matching name. When region zones are built (see below), `GPSRoaming.CSV` is written too: the 578 and 890 hold 16 roaming points, the 878 32. Each build removes Anytone folders for CPS formats it no longer writes.
+Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (578: ContactTalkGroups, 890: DMRTalkGroups) CSVs. Talkgroups get State/Country/Remarks from Brandmeister when the Brandmeister talkgroup with that ID has a matching name. When region zones are built (see below), `GPSRoaming.CSV` is written too: the 578 and 890 hold 16 roaming points, the 878 32. A roaming radius is at most 65,535 m (40.7 mi): the radio stores it in 16 bits, so larger regions are capped, with a build warning. Each build removes Anytone folders for CPS formats it no longer writes.
+
+**Digital contacts.** Local builds also write the DMR contact list (578/878: `DigitalContactList.CSV`, 890: `DMRDigitalContactList.CSV`) and the 890's NXDN list (`NXDigitalContactList.CSV`): every RadioID user in WA, OR, ID, MT and AK (`CONTACT_STATES` in `input/common/recipe.py`). RadioID usually has only a first name, so the build fills in missing names from the FCC amateur license database (active licenses held by individuals). Names longer than the radio's 16 characters become first name and last initial. The lists hold people's names and cities, so the public CI build and its release ZIP leave them out (`KD7DGF_DIGITAL_CONTACTS`); the encrypted full build includes them. The downloads are cached by dzcb (RadioID for a day, the FCC's 190 MB file for a week).
+
+**890 JSON codeplug.** CPS 1.06 can import and export a codeplug as JSON, which also carries the radio's settings (Optional Settings, keys, APRS, ...). Set `KD7DGF_ANYTONE_JSON_BASE` (see `.env.example`) to a JSON export of your own 890 and the build writes `anytone_json/890_1_06/`: that export with the channels, zones, scan lists, talkgroups and GPS roaming replaced by this build's. The base holds your settings (callsign, IDs, APRS position), so keep it outside the repo. Contact lists aren't in the JSON yet; import the contact CSVs as before.
 
 ## Layout
 
@@ -119,13 +123,13 @@ Region data courtesy of RepeaterBook.com.
 
 ## Loading a radio
 
-Do these in each radio's CPS (578: CPS 1.22, 878: CPS 4.00, 890: CPS 1.05). The generated files are in `OUTPUT/Anytone/anytone/<format>/`, one folder per radio.
+Do these in each radio's CPS (578: CPS 1.22, 878: CPS 4.00, 890: CPS 1.06). The generated files are in `OUTPUT/Anytone/anytone/<format>/`, one folder per radio.
 
 **Every time you load a new build**
 
 - [ ] Read the radio and save the codeplug (`.LST`) first, so you can go back.
 - [ ] Check the Radio ID list has your DMR ID as entry 1. Generated channels leave Radio ID blank, and CPS fills it with that first entry.
-- [ ] Tool > Import all the generated CSVs together. 578: Channel, ContactTalkGroups, Zone, ScanList, GPSRoaming. 878: Channel, TalkGroups, Zone, ScanList, GPSRoaming. 890: Channel, DMRTalkGroups, DMRZone, ScanList, GPSRoaming.
+- [ ] Tool > Import all the generated CSVs together. 578: Channel, ContactTalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 878: Channel, TalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 890: Channel, DMRTalkGroups, DMRZone, ScanList, GPSRoaming, DMRDigitalContactList, NXDigitalContactList. Or, on the 890, import the JSON codeplug and then the two contact CSVs.
 - [ ] Spot-check before writing: R1 Seattle starts with PSRG (WW7PSR 146.960), R6 with WR7ADX; each highway FM zone starts with 2m-Call; NOAA Wx, GMRS and the RX zones are TX Prohibit; GPS Roaming has one point per region, R1 to R8.
 - [ ] Write to the radio, then save the new codeplug (`.LST`) and an export of its CSVs in OneDrive, named with the CPS version and date.
 
@@ -134,7 +138,6 @@ Do these in each radio's CPS (578: CPS 1.22, 878: CPS 4.00, 890: CPS 1.05). The 
 - [ ] Talker Alias **off** (PNWDigital c-Bridge). Repeater channels already have Send Talker Alias off where the radio has that column.
 - [ ] Group Call Hang Time **1000 ms** (PNWDigital).
 - [ ] GPS **on**. Leave GPS (zone) roaming **off** for normal use: while it's on the radio disables the sub-channel (B side). Assign it to a programmable function key instead, so you can turn it on when you want the radio to switch to the R1–R8 region you're in. Menu names differ by model and firmware.
-- [ ] First time only, after the first import: open GPS Roaming in CPS and check each point's zone and coordinates against `input/common/prox.csv`. The latitude/longitude minute encoding and whether the zone number counts from 0 or 1 are not yet confirmed against a CPS entry made by hand. If one is off, make one entry in CPS, export it, and update dzcb.
 
 Already handled by the generated files, nothing to set: TX Permit *Same Color Code* on DMR repeater channels, Tx color code (578 TXCC) equal to Rx color code, TX Prohibit on receive-only and GMRS/FRS channels.
 
@@ -144,7 +147,8 @@ Already handled by the generated files, nothing to set: TX Permit *Same Color Co
 - W7WWI East Tiger 442.025 is left out. It collides with PNWDigital Seattle/Cap Hill 442.025 and is probably a stale RepeaterBook entry.
 - WW7MST: NW Hospital 444.825 and Tacoma General 443.675 are down. T44MST 224.68 isn't on MST's current page. Hospital simplex and ICS-205 channels come from the members site.
 - RepeaterBook API access requested 2026-12-12. The first authenticated run will confirm that responses still carry `Lat`/`Long` (the API wiki's field list doesn't show them; dzcb stops with an error if they're missing), the analog field name (`Analog Capable` per the wiki; dzcb also accepts `FM Analog`), and whether RepeaterBook accepts requests from GitHub's runners.
-- CPS import: confirmed on the 578 (CPS 1.22, 2026-12-13). The 878 (CPS 4.00) and 890 (CPS 1.05) are untested.
+- CPS import: confirmed on the 578 (CPS 1.22, 2026-12-13) and the 890 (CPS 1.06, 2026-12-16, including GPS roaming). The 878 (CPS 4.00) is untested, and so are the contact lists and the JSON codeplug.
+- JSON contact lists: the 890 JSON export had no contacts, so their JSON layout is unknown. An export after importing the contact CSVs would show it.
 - OpenGD77 CSV columns follow upstream dzcb and haven't been checked against a current OpenGD77 CPS export.
 
 ## Editing
