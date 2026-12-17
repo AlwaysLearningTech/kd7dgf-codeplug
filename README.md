@@ -66,7 +66,7 @@ Each region starts with two lead repeaters, the ones most likely to have someone
 
 The rest follow nearest first. The score is a hint, not a promise someone is monitoring; for a real emergency with phone service, call 911 first.
 
-`2m-Call 146.520` is the first channel of every highway FM zone (`routes.csv`), so it's the default channel while traveling and is in those zones' scan lists. It's also the last channel of each region zone (R1–R8). A region's scan list holds only its first 50 channels, so in R1, R3, R5 and R8 (more than 50) it isn't scanned. Zones from the K7ABD inputs don't get it; it's also first in Ham Simplex and in the Mon Seattle and Mon MST scan lists. `input/common/recipe.py` adds it to the highway and region zones at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
+`2m-Call 146.520` is the first channel of every highway FM zone (`routes.csv`), so it's the default channel while traveling and is in those zones' scan lists. It's also the last channel of each region zone (R1–R8) and of its scan list: a scan list holds 50 channels, so in a region with more, the scan list is the zone's first 49 channels plus 2m-Call. Zones from the K7ABD inputs don't get it; it's also first in Ham Simplex and in the Mon Seattle and Mon MST scan lists. `input/common/recipe.py` adds it to the highway and region zones at build time from the Ham Simplex file; don't add it to other files by hand. Each build also clears dzcb's cache folder so files from earlier builds can't leak in.
 
 ## Building
 

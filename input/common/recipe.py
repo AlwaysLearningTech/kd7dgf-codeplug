@@ -351,6 +351,9 @@ def recipe(**kwargs):
         order=COMMON / "order.csv",
         replacements=COMMON / "replacements.csv",
         digital_contacts_states=CONTACT_STATES if contacts_enabled() else None,
+        # 2m-Call is the last channel of each region zone; where a region's scan
+        # list is cut to the radio's 50 channels, it takes slot 50
+        anytone_scanlist_keep=(CALL_CHANNEL,),
     )
     shared.update(kwargs)
     return Recipe(**shared)
