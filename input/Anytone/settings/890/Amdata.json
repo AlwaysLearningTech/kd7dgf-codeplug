@@ -1,0 +1,100 @@
+[
+{"ID":"1","Valid":"1","Scan":"0","RxFre":"123.9","Name":"KSEA App/Dep"}
+{"ID":"2","Valid":"1","Scan":"0","RxFre":"127.1","Name":"KSEA App/Dep"}
+{"ID":"3","Valid":"1","Scan":"0","RxFre":"128.5","Name":"KSEA App/Dep"}
+{"ID":"4","Valid":"1","Scan":"0","RxFre":"254.4","Name":"KSEA App/Dep"}
+{"ID":"5","Valid":"1","Scan":"0","RxFre":"284.7","Name":"KSEA App/Dep"}
+{"ID":"6","Valid":"1","Scan":"0","RxFre":"306.9","Name":"KSEA App/Dep"}
+{"ID":"7","Valid":"1","Scan":"0","RxFre":"338.2","Name":"KSEA App/Dep"}
+{"ID":"8","Valid":"1","Scan":"0","RxFre":"290.9","Name":"KSEA App/Dep 076"}
+{"ID":"9","Valid":"1","Scan":"0","RxFre":"125.6","Name":"KSEA App/Dep 076"}
+{"ID":"10","Valid":"1","Scan":"0","RxFre":"126.5","Name":"KSEA App/Dep 161"}
+{"ID":"11","Valid":"1","Scan":"0","RxFre":"377.15","Name":"KSEA App/Dep 161"}
+{"ID":"12","Valid":"1","Scan":"0","RxFre":"120.1","Name":"KSEA App/Dep 199"}
+{"ID":"13","Valid":"1","Scan":"0","RxFre":"125.9","Name":"KSEA App/Dep 301"}
+{"ID":"14","Valid":"1","Scan":"0","RxFre":"120.4","Name":"KSEA App/Dep 301"}
+{"ID":"15","Valid":"1","Scan":"0","RxFre":"269.125","Name":"KSEA App/Dep 301"}
+{"ID":"16","Valid":"1","Scan":"0","RxFre":"119.2","Name":"KSEA App/Dep Rwy"}
+{"ID":"17","Valid":"1","Scan":"0","RxFre":"133.65","Name":"KSEA App/Dep Rwy"}
+{"ID":"18","Valid":"1","Scan":"0","RxFre":"273.45","Name":"KSEA App/Dep Rwy"}
+{"ID":"19","Valid":"1","Scan":"0","RxFre":"126.25","Name":"KSEA Gate Contro"}
+{"ID":"20","Valid":"1","Scan":"0","RxFre":"121.7","Name":"KSEA Ground Cont"}
+{"ID":"21","Valid":"1","Scan":"0","RxFre":"126.875","Name":"KSEA North Ramp/"}
+{"ID":"22","Valid":"1","Scan":"0","RxFre":"122.275","Name":"KSEA South Ramp"}
+{"ID":"23","Valid":"1","Scan":"0","RxFre":"119.9","Name":"KSEA Tower 16L/3"}
+{"ID":"24","Valid":"1","Scan":"0","RxFre":"120.95","Name":"KSEA Tower 16R/3"}
+{"ID":"25","Valid":"1","Scan":"0","RxFre":"239.3","Name":"KSEA Tower UHF"}
+{"ID":"26","Valid":"1","Scan":"0","RxFre":"122.95","Name":"KSEA Unicom"}
+{"ID":"27","Valid":"1","Scan":"0","RxFre":"131.8","Name":"ARINC San Franci"}
+{"ID":"28","Valid":"1","Scan":"0","RxFre":"128.925","Name":"Aircraft Service"}
+{"ID":"29","Valid":"1","Scan":"0","RxFre":"130.875","Name":"Alaska Airlines-"}
+{"ID":"30","Valid":"1","Scan":"0","RxFre":"131.2","Name":"Alaska Airlines-"}
+{"ID":"31","Valid":"1","Scan":"0","RxFre":"129.225","Name":"American Airline"}
+{"ID":"32","Valid":"1","Scan":"0","RxFre":"130.225","Name":"American Airline"}
+{"ID":"33","Valid":"1","Scan":"0","RxFre":"131.225","Name":"Atlanta Radio"}
+{"ID":"34","Valid":"1","Scan":"0","RxFre":"130.05","Name":"British Airways"}
+{"ID":"35","Valid":"1","Scan":"0","RxFre":"130.925","Name":"Deicing"}
+{"ID":"36","Valid":"1","Scan":"0","RxFre":"130.525","Name":"Delta Airlines-D"}
+{"ID":"37","Valid":"1","Scan":"0","RxFre":"131.9","Name":"Delta Airlines-D"}
+{"ID":"38","Valid":"1","Scan":"0","RxFre":"131.7","Name":"Delta Airlines-M"}
+{"ID":"39","Valid":"1","Scan":"0","RxFre":"130.1","Name":"Delta Airlines-O"}
+{"ID":"40","Valid":"1","Scan":"0","RxFre":"131.925","Name":"FedEx"}
+{"ID":"41","Valid":"1","Scan":"0","RxFre":"130.825","Name":"Frontier Airline"}
+{"ID":"42","Valid":"1","Scan":"0","RxFre":"130.725","Name":"Horizon Air Ops"}
+{"ID":"43","Valid":"1","Scan":"0","RxFre":"131.625","Name":"Integrated Air S"}
+{"ID":"44","Valid":"1","Scan":"0","RxFre":"136.5","Name":"Jet Blue"}
+{"ID":"45","Valid":"1","Scan":"0","RxFre":"130.85","Name":"Southwest Airlin"}
+{"ID":"46","Valid":"1","Scan":"0","RxFre":"129.425","Name":"UPS"}
+{"ID":"47","Valid":"1","Scan":"0","RxFre":"130.175","Name":"United Airlines-"}
+{"ID":"48","Valid":"1","Scan":"0","RxFre":"130.325","Name":"United Airlines-"}
+{"ID":"49","Valid":"1","Scan":"0","RxFre":"129.5","Name":"United Airlines-"}
+{"ID":"50","Valid":"1","Scan":"0","RxFre":"118.3","Name":"KBFI Tower (309-"}
+{"ID":"51","Valid":"1","Scan":"0","RxFre":"120.6","Name":"KBFI Tower (120-"}
+{"ID":"52","Valid":"1","Scan":"0","RxFre":"121.9","Name":"KBFI Ground Cont"}
+{"ID":"53","Valid":"1","Scan":"0","RxFre":"132.4","Name":"KBFI Clearance D"}
+{"ID":"54","Valid":"1","Scan":"0","RxFre":"257.8","Name":"KBFI Tower"}
+{"ID":"55","Valid":"1","Scan":"0","RxFre":"123.225","Name":"Boeing Test"}
+{"ID":"56","Valid":"1","Scan":"0","RxFre":"123.25","Name":"Boeing Test"}
+{"ID":"57","Valid":"1","Scan":"0","RxFre":"123.275","Name":"Boeing Test"}
+{"ID":"58","Valid":"1","Scan":"0","RxFre":"123.325","Name":"Boeing Test"}
+{"ID":"59","Valid":"1","Scan":"0","RxFre":"123.35","Name":"Boeing Test"}
+{"ID":"60","Valid":"1","Scan":"0","RxFre":"123.425","Name":"Boeing Test"}
+{"ID":"61","Valid":"1","Scan":"0","RxFre":"123.475","Name":"Boeing Test"}
+{"ID":"62","Valid":"1","Scan":"0","RxFre":"123.55","Name":"Boeing Operation"}
+{"ID":"63","Valid":"1","Scan":"0","RxFre":"227.8","Name":"Boeing Flight Te"}
+{"ID":"64","Valid":"1","Scan":"0","RxFre":"239.85","Name":"Boeing Flight Te"}
+{"ID":"65","Valid":"1","Scan":"0","RxFre":"239.9","Name":"Boeing Flight Te"}
+{"ID":"66","Valid":"1","Scan":"0","RxFre":"240","Name":"Boeing Flight Te"}
+{"ID":"67","Valid":"1","Scan":"0","RxFre":"252.2","Name":"Boeing Flight Te"}
+{"ID":"68","Valid":"1","Scan":"0","RxFre":"257.475","Name":"Boeing Flight Te"}
+{"ID":"69","Valid":"1","Scan":"0","RxFre":"257.525","Name":"Boeing Flight Te"}
+{"ID":"70","Valid":"1","Scan":"0","RxFre":"262.5","Name":"Boeing Flight Te"}
+{"ID":"71","Valid":"1","Scan":"0","RxFre":"266.4","Name":"Boeing Flight Te"}
+{"ID":"72","Valid":"1","Scan":"0","RxFre":"272.525","Name":"Boeing Flight Te"}
+{"ID":"73","Valid":"1","Scan":"0","RxFre":"287.2","Name":"Boeing Flight Te"}
+{"ID":"74","Valid":"1","Scan":"0","RxFre":"291.8","Name":"Boeing Flight Te"}
+{"ID":"75","Valid":"1","Scan":"0","RxFre":"292.1","Name":"Boeing Flight Te"}
+{"ID":"76","Valid":"1","Scan":"0","RxFre":"299.95","Name":"Boeing Flight Te"}
+{"ID":"77","Valid":"1","Scan":"0","RxFre":"300","Name":"Boeing Flight Te"}
+{"ID":"78","Valid":"1","Scan":"0","RxFre":"341.6","Name":"Boeing Flight Te"}
+{"ID":"79","Valid":"1","Scan":"0","RxFre":"349.6","Name":"Boeing Flight Te"}
+{"ID":"80","Valid":"1","Scan":"0","RxFre":"355.6","Name":"Boeing Flight Te"}
+{"ID":"81","Valid":"1","Scan":"0","RxFre":"361.5","Name":"Boeing Flight Te"}
+{"ID":"82","Valid":"1","Scan":"0","RxFre":"363.325","Name":"Boeing Flight Te"}
+{"ID":"83","Valid":"1","Scan":"0","RxFre":"363.35","Name":"Boeing Flight Te"}
+{"ID":"84","Valid":"1","Scan":"0","RxFre":"365","Name":"Boeing Flight Te"}
+{"ID":"85","Valid":"1","Scan":"0","RxFre":"367.6","Name":"Boeing Flight Te"}
+{"ID":"86","Valid":"1","Scan":"0","RxFre":"129.025","Name":"Signature Aviati"}
+{"ID":"87","Valid":"1","Scan":"0","RxFre":"131.025","Name":"Modern Aviation"}
+{"ID":"88","Valid":"1","Scan":"0","RxFre":"131.75","Name":"SkyServic"}
+{"ID":"89","Valid":"1","Scan":"0","RxFre":"133.775","Name":"Long Acres Helic"}
+{"ID":"90","Valid":"1","Scan":"0","RxFre":"122.7","Name":"Kenmore Seaplane"}
+{"ID":"91","Valid":"1","Scan":"0","RxFre":"122.9","Name":"Lake Union Seapl"}
+{"ID":"92","Valid":"1","Scan":"0","RxFre":"122.8","Name":"S50 CTAF"}
+{"ID":"93","Valid":"1","Scan":"0","RxFre":"121.6","Name":"KRNT Ground"}
+{"ID":"94","Valid":"1","Scan":"0","RxFre":"122.85","Name":"KRNT Unicom"}
+{"ID":"95","Valid":"1","Scan":"0","RxFre":"123.35","Name":"KRNT Boeing Rent"}
+{"ID":"96","Valid":"1","Scan":"0","RxFre":"124.7","Name":"KRNT Tower VHF"}
+{"ID":"97","Valid":"1","Scan":"0","RxFre":"256.9","Name":"KRNT Tower UHF"}
+{"ID":"257","Valid":"1","Scan":"0","RxFre":"108","Name":"VFO"}
+]

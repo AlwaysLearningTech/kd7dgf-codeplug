@@ -15,7 +15,15 @@ Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (5
 
 **Digital contacts.** Local builds also write the DMR contact list (578/878: `DigitalContactList.CSV`, 890: `DMRDigitalContactList.CSV`) and the 890's NXDN list (`NXDigitalContactList.CSV`): every RadioID user in WA, OR, ID, MT and AK (`CONTACT_STATES` in `input/common/recipe.py`). RadioID usually has only a first name, so the build fills in missing names from the FCC amateur license database (active licenses held by individuals). Names longer than the radio's 16 characters become first name and last initial. The lists hold people's names and cities, so the public CI build and its release ZIP leave them out (`KD7DGF_DIGITAL_CONTACTS`); the encrypted full build includes them. The downloads are cached by dzcb (RadioID for a day, the FCC's 190 MB file for a week).
 
-**890 JSON codeplug.** CPS 1.06 can import and export a codeplug as JSON, which also carries the radio's settings (Optional Settings, keys, APRS, ...). Set `KD7DGF_ANYTONE_JSON_BASE` (see `.env.example`) to a JSON export of your own 890 and the build writes `anytone_json/890_1_06/`: that export with the channels, zones, scan lists, talkgroups and GPS roaming replaced by this build's. The base holds your settings (callsign, IDs, APRS position), so keep it outside the repo. Contact lists aren't in the JSON yet; import the contact CSVs as before.
+**890 JSON codeplug.** CPS 1.06 can import and export a codeplug as JSON, which also carries the radio's settings (Optional Settings, keys, APRS, airband zones, Radio IDs, ...). Every build writes `anytone_json/890_1_06/`: the settings in `input/Anytone/settings/890/` with this build's channels, zones, scan lists, talkgroups and GPS roaming, so one import loads everything and nothing has to be merged by hand. The settings folder holds your callsign, DMR ID and NXDN ID (public on RadioID anyway) and no repeater or contact data.
+
+To change a setting: change it in CPS, export JSON, then refresh the folder and commit it:
+
+```sh
+python -m dzcb.anytone_json settings "<CPS JSON export folder>" input/Anytone/settings/890
+```
+
+That keeps only the settings: the tables the build generates (channels except the VFOs, zones, scan lists, talkgroups, GPS roaming) and contact lists are left out. Some settings point at a zone or channel by position (start-up zone, A/B zone, APRS channel), so check them after zones are added or reordered. The 578 and 878 can get `settings/578/` and `settings/878/` the same way once their CPS exports JSON. Contact lists aren't in the JSON yet; import the contact CSVs as before.
 
 ## Layout
 
@@ -129,7 +137,7 @@ Do these in each radio's CPS (578: CPS 1.22, 878: CPS 4.00, 890: CPS 1.06). The 
 
 - [ ] Read the radio and save the codeplug (`.LST`) first, so you can go back.
 - [ ] Check the Radio ID list has your DMR ID as entry 1. Generated channels leave Radio ID blank, and CPS fills it with that first entry.
-- [ ] Tool > Import all the generated CSVs together. 578: Channel, ContactTalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 878: Channel, TalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 890: Channel, DMRTalkGroups, DMRZone, ScanList, GPSRoaming, DMRDigitalContactList, NXDigitalContactList. Or, on the 890, import the JSON codeplug and then the two contact CSVs.
+- [ ] Tool > Import all the generated CSVs together. 578: Channel, ContactTalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 878: Channel, TalkGroups, Zone, ScanList, GPSRoaming, DigitalContactList. 890: Channel, DMRTalkGroups, DMRZone, ScanList, GPSRoaming, DMRDigitalContactList, NXDigitalContactList. Or, on the 890, import the JSON codeplug (`anytone_json/890_1_06/`) and then the two contact CSVs.
 - [ ] Spot-check before writing: R1 Seattle starts with PSRG (WW7PSR 146.960), R6 with WR7ADX; each highway FM zone starts with 2m-Call; NOAA Wx, GMRS and the RX zones are TX Prohibit; GPS Roaming has R1 to R8 in order: one point for R1 and R3, two for each bigger region.
 - [ ] Write to the radio, then save the new codeplug (`.LST`) and an export of its CSVs in OneDrive, named with the CPS version and date.
 

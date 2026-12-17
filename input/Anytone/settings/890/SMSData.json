@@ -1,0 +1,7 @@
+[
+{"ID":"1","Valid":"1","Type":"0","Readed":"0","NextIndex":"0","NoteAdd":"0","Seq":"0","SectorNum":"0","Duration":"0","Size":"0","Attr":"0","Code":"0","Context":"Hello!"}
+{"ID":"2","Valid":"1","Type":"0","Readed":"0","NextIndex":"0","NoteAdd":"1","Seq":"0","SectorNum":"0","Duration":"0","Size":"0","Attr":"0","Code":"0","Context":"Welcome!"}
+{"ID":"3","Valid":"1","Type":"0","Readed":"0","NextIndex":"0","NoteAdd":"2","Seq":"0","SectorNum":"0","Duration":"0","Size":"0","Attr":"0","Code":"0","Context":"Thank you!"}
+{"ID":"4","Valid":"1","Type":"0","Readed":"0","NextIndex":"0","NoteAdd":"3","Seq":"0","SectorNum":"0","Duration":"0","Size":"0","Attr":"0","Code":"0","Context":"Good bye!"}
+{"ID":"5","Valid":"1","Type":"0","Readed":"0","NextIndex":"0","NoteAdd":"4","Seq":"0","SectorNum":"0","Duration":"0","Size":"0","Attr":"0","Code":"0","Context":"Happy every day!"}
+]

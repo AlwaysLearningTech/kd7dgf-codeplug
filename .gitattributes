@@ -1,0 +1,2 @@
+# CPS JSON settings are copied into codeplugs byte for byte: keep CPS line endings (CRLF)
+input/Anytone/settings/** -text
