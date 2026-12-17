@@ -5,7 +5,7 @@ Anytone AT-D578UV III Plus (CPS 1.22), AT-D878UVII Plus (CPS 4.00) and AT-D890UV
 Inputs are shared with OpenGD77 in ../common. RepeaterBook region zones are only
 built when DZCB_REPEATERBOOK_TOKEN and DZCB_REPEATERBOOK_UA are set (see README).
 
-The 890 JSON codeplug takes the radio's settings from settings/890 (kept from a
+The 890 JSON codeplug takes the radios' shared settings from settings/ (kept from a
 CPS export with `python -m dzcb.anytone_json settings`, see README).
 KD7DGF_ANYTONE_JSON_BASE overrides that folder.
 """
@@ -18,7 +18,7 @@ sys.path.insert(0, str(cp_dir.parent / "common"))
 from recipe import recipe  # noqa: E402
 
 output = Path(os.environ.get("OUTPUT") or (cp_dir / ".." / ".." / "OUTPUT"))
-json_base = Path(os.environ.get("KD7DGF_ANYTONE_JSON_BASE") or (cp_dir / "settings" / "890"))
+json_base = Path(os.environ.get("KD7DGF_ANYTONE_JSON_BASE") or (cp_dir / "settings"))
 if not json_base.is_dir():
     print("{} is not a folder; no JSON codeplug".format(json_base))
     json_base = None

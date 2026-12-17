@@ -15,15 +15,15 @@ Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (5
 
 **Digital contacts.** Local builds also write the DMR contact list (578/878: `DigitalContactList.CSV`, 890: `DMRDigitalContactList.CSV`) and the 890's NXDN list (`NXDigitalContactList.CSV`): every RadioID user in WA, OR, ID, MT and AK (`CONTACT_STATES` in `input/common/recipe.py`). RadioID usually has only a first name, so the build fills in missing names from the FCC amateur license database (active licenses held by individuals). Names longer than the radio's 16 characters become first name and last initial. The lists hold people's names and cities, so the public CI build and its release ZIP leave them out (`KD7DGF_DIGITAL_CONTACTS`); the encrypted full build includes them. The downloads are cached by dzcb (RadioID for a day, the FCC's 190 MB file for a week).
 
-**890 JSON codeplug.** CPS 1.06 can import and export a codeplug as JSON, which also carries the radio's settings (Optional Settings, keys, APRS, airband zones, Radio IDs, ...). Every build writes `anytone_json/890_1_06/`: the settings in `input/Anytone/settings/890/` with this build's channels, zones, scan lists, talkgroups and GPS roaming, so one import loads everything and nothing has to be merged by hand. The settings folder holds your callsign, DMR ID and NXDN ID (public on RadioID anyway) and no repeater or contact data.
+**890 JSON codeplug.** CPS 1.06 can import and export a codeplug as JSON, which also carries the radio's settings (Optional Settings, keys, APRS, airband zones, Radio IDs, ...). Every build writes `anytone_json/890_1_06/`: the settings in `input/Anytone/settings/` with this build's channels, zones, scan lists, talkgroups and GPS roaming, so one import loads everything and nothing has to be merged by hand. The settings folder holds your callsign, DMR ID and NXDN ID (public on RadioID anyway) and no repeater or contact data.
 
 To change a setting: change it in CPS, export JSON, then refresh the folder and commit it:
 
 ```sh
-python -m dzcb.anytone_json settings "<CPS JSON export folder>" input/Anytone/settings/890
+python -m dzcb.anytone_json settings "<CPS JSON export folder>" input/Anytone/settings
 ```
 
-That keeps only the settings: the tables the build generates (channels except the VFOs, zones, scan lists, talkgroups, GPS roaming) and contact lists are left out. Some settings point at a zone or channel by position (start-up zone, A/B zone, APRS channel), so check them after zones are added or reordered. The 578 and 878 can get `settings/578/` and `settings/878/` the same way once their CPS exports JSON. Contact lists aren't in the JSON yet; import the contact CSVs as before.
+That keeps only the settings: the tables the build generates (channels except the VFOs, zones, scan lists, talkgroups, GPS roaming) and contact lists are left out. Some settings point at a zone or channel by position (start-up zone, A/B zone, APRS channel), so check them after zones are added or reordered. The JSON format is meant to move settings between radios, so this is one shared folder rather than a copy per model; it currently comes from the 890, and the 578 and 878 exports will show what, if anything, differs per model. Contact lists aren't in the JSON yet; import the contact CSVs as before.
 
 ## Layout
 
