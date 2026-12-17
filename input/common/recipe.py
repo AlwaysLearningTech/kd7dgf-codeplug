@@ -281,6 +281,20 @@ class Recipe(CodeplugRecipe):
                 purge_repeaterbook_data(Path(output_dir).parent)
 
 
+# RadioID DMR/NXDN users in these states, with names from the FCC, become the
+# radios' digital contact lists. The lists hold people's names and cities, so
+# they are built locally and in the encrypted build-full job only, never in
+# the public CI build or its release ZIP.
+CONTACT_STATES = ("WA", "OR", "ID", "MT", "AK")
+CONTACTS_ENV = "KD7DGF_DIGITAL_CONTACTS"
+
+
+def contacts_enabled():
+    """On locally; in CI only when the job sets KD7DGF_DIGITAL_CONTACTS=1."""
+    default = "0" if os.environ.get("CI") else "1"
+    return os.environ.get(CONTACTS_ENV, default).strip().lower() in ("1", "true", "yes")
+
+
 def recipe(**kwargs):
     """CodeplugRecipe with the inputs both builds share."""
     shared = dict(
@@ -304,6 +318,7 @@ def recipe(**kwargs):
         exclude=COMMON / "exclude.csv",
         order=COMMON / "order.csv",
         replacements=COMMON / "replacements.csv",
+        digital_contacts_states=CONTACT_STATES if contacts_enabled() else None,
     )
     shared.update(kwargs)
     return Recipe(**shared)

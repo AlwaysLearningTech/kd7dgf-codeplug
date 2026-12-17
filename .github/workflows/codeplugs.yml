@@ -81,6 +81,8 @@ jobs:
       cancel-in-progress: false
     env:
       OUTPUT: ${{ github.workspace }}/../codeplugs-full
+      # contact lists (names and cities) only go into the encrypted output
+      KD7DGF_DIGITAL_CONTACTS: "1"
     steps:
       - name: Check configuration
         env:
