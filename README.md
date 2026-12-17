@@ -60,7 +60,7 @@ input/
 | ACS - UHF, ACS - VHF, ACS - 1.25m, ACS - Narrow, ACS - Data | `Analog__W7ACS.csv`, from the ACS ICS-217A (2025-09-17), by band. 6 m data channels are in the file but no radio here tunes them, so the build drops them; the 878 and 890 also drop ACS - 1.25m |
 | WW7MST | `Analog__WW7MST.csv` |
 | Seattle/*, Sea *, Bellevu/Cougar*, statewide sites | PNWDigital and SeattleDMR feeds |
-| Seattle DMR+ | `Digital-Others__Seattle-DMR-Extra.csv`, RepeaterBook DMR repeaters not in either feed |
+| Seattle DMR+ | `Digital-Others__Seattle-DMR-Extra.csv`, DMR repeaters not in either feed, cross-checked against RadioID's repeater list (2026-12-16) |
 | RT-I5-N2S, RT-I90-W2E, RT-US2-W2E, RT-US12-W2E, RT-I82-W2E, RT-US395-N2S, RT-I84-W2E | Highway zones, `RT-<highway>-<direction>`, analog and DMR together: 2m-Call, pinned leads, the RepeaterBook highway export's wide-coverage FM repeaters in direction of travel (only in builds with website exports), and the PNWDigital sites for that highway from `Digital-Others__Corridors.csv` on the wide-area talkgroup (I-5 1 on I-5, Washington 1 elsewhere), FM and DMR together ordered by location in the direction of travel. US-12 and I-84 have no DMR sites yet. |
 | Ham Simplex, NOAA Wx, Beachnet | `k7abd/` |
 | RX NIFOG/MA/NPS, RX Biz/Mar/GMRS, ACS - GMRS | receive only (TX Prohibit On) |
@@ -151,7 +151,7 @@ Already handled by the generated files, nothing to set: TX Permit *Same Color Co
 
 ## Pending
 
-- Seattle DMR+ talkgroups and timeslots are placeholders (Local 9 TS2) until each trustee confirms: K7LFP, KF7BJI, K7SLB, N7QT, K7TGU, WA7VC, KC7Z.
+- Seattle DMR+ talkgroups and timeslots are placeholders until each trustee confirms: the PNW-network machines (K7LFP, KF7BJI, K7SLB) carry Metro 2 and PNW Rgnl 2 on TS2, the BrandMeister (N7QT, KC7Z) and other machines (K7TGU, WA7VC) carry Local 9 TS2. K7TGU 442.5875 is only in RepeaterBook. KC7Z 442.650 was dropped because RadioID doesn't list it (KC7Z lists 146.620 DMR instead).
 - W7WWI East Tiger 442.025 is left out. It collides with PNWDigital Seattle/Cap Hill 442.025 and is probably a stale RepeaterBook entry.
 - WW7MST: NW Hospital 444.825 and Tacoma General 443.675 are down. T44MST 224.68 isn't on MST's current page. Hospital simplex and ICS-205 channels come from the members site.
 - RepeaterBook API access requested 2026-12-12. The first authenticated run will confirm that responses still carry `Lat`/`Long` (the API wiki's field list doesn't show them; dzcb stops with an error if they're missing), the analog field name (`Analog Capable` per the wiki; dzcb also accepts `FM Analog`), and whether RepeaterBook accepts requests from GitHub's runners.
