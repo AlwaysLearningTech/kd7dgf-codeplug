@@ -327,6 +327,22 @@ def contacts_enabled():
     return os.environ.get(CONTACTS_ENV, default).strip().lower() in ("1", "true", "yes")
 
 
+# The 144.390 APRS channels (APRS, D02-APRS) decode APRS and stay out of roaming, as set by hand on the 890 (12-20 export). On the 890 they also transmit only when the channel is free and mute the analog APRS audio; the 578 and 878 have no "Channel Free" for analog channels (their analog busy lock is Off/Repeater/Busy, untested), so they're left alone there. Columns a model lacks are skipped.
+APRS_OVERRIDES = (
+    {
+        "frequency": 144.39,
+        "set": {"APRS RX": "On", "Exclude channel from roaming": "1"},
+    },
+    {
+        "frequency": 144.39,
+        "models": ["890"],
+        "set": {"Busy Lock/TX Permit": "Channel Free", "Ana APRS Mute": "1"},
+    },
+)
+# Marked as friends in the JSON codeplugs' digital contact lists
+FRIENDS = ("KM7ADN",)
+
+
 def recipe(**kwargs):
     """CodeplugRecipe with the inputs both builds share."""
     shared = dict(
@@ -354,6 +370,8 @@ def recipe(**kwargs):
         # 2m-Call is the last channel of each region zone; where a region's scan
         # list is cut to the radio's 50 channels, it takes slot 50
         anytone_scanlist_keep=(CALL_CHANNEL,),
+        anytone_channel_overrides=APRS_OVERRIDES,
+        digital_contacts_friends=FRIENDS,
     )
     shared.update(kwargs)
     return Recipe(**shared)
