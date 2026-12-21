@@ -30,7 +30,7 @@ Use the JSON codeplug: it carries channels, zones, scan lists, talkgroups, conta
 | Radio | CPS | Import JSON from `OUTPUT/Anytone/anytone_json/` | Then import from `OUTPUT/Anytone/anytone/` |
 | --- | --- | --- | --- |
 | 578 | 1.22 | `578_1_22/` | `578_1_22/DigitalContactList.CSV` (its JSON has no contact table) |
-| 878 | 4.01b | `878_4_01/` | `878_4_00/GPSRoaming.CSV` (the JSON import zeroes the radii) |
+| 878 | 4.01b | `878_4_01/` | `878_4_00/GPSRoaming.CSV` (the JSON import zeroes some radii). If Alert Tone frequencies show 0 (they did on 2026-12-20), also `AlertTone.CSV` from the `4_01b Initial` export |
 | 890 | 1.06c | `890_1_06/` | `890_1_05/GPSRoaming.CSV` (radii) and `890_1_05/FM.CSV` (station names). If Alert Tone frequencies show 0, also `AlertTone.CSV` from the `1.06 Initial` export |
 
 The CSV-only route still works: import all the CSVs in the radio's `anytone/` folder together. It doesn't set the radio's settings.
@@ -80,6 +80,6 @@ Edit only `input/common/`:
 - **Seattle DMR+:** talkgroups and timeslots are placeholders until each trustee confirms. W7WWI East Tiger 442.025 is left out (it collides with Seattle/Cap Hill).
 - **WW7MST:** the NW Hospital and Tacoma General repeaters are down; T44MST and the hospital channels wait on the members site.
 - **Idaho** EAS FM stations aren't in `fm_broadcast.csv` yet.
-- **CPS JSON import bugs** (not build problems; the JSON dzcb writes has the right values): GPS roaming radii zeroed (890, 878) and alert tone frequencies zeroed (890). That's why the extra CSVs are imported.
+- **CPS JSON import bugs** (not build problems; the JSON dzcb writes has the right values): GPS roaming radii zeroed (890: all; 878: about half) and alert tone frequencies zeroed (890, 878). That's why the extra CSVs are imported.
 - **878:** the first JSON import (2026-12-20) failed on the band plan; fixed, since its settings now come from the 4.01b radio read. The CSV-only route is untested.
 - **OpenGD77** columns haven't been checked against a current OpenGD77 CPS export.
