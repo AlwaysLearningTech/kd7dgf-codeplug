@@ -44,7 +44,7 @@ That keeps only the settings: the tables the build generates (channels except th
 | Seattle DMR+ | `Digital-Others__Seattle-DMR-Extra.csv`, DMR repeaters not in either feed, cross-checked against RadioID's repeater list (2026-12-16) |
 | RT-I5-N2S, RT-I90-W2E, RT-US2-W2E, RT-US12-W2E, RT-I82-W2E, RT-US395-N2S, RT-I84-W2E | Highway zones, `RT-<highway>-<direction>`, analog and DMR together: 2m-Call, pinned leads, the RepeaterBook highway export's wide-coverage FM repeaters in direction of travel (only in builds with website exports), and the PNWDigital sites for that highway from `Digital-Others__Corridors.csv` on the wide-area talkgroup (I-5 1 on I-5, Washington 1 elsewhere), FM and DMR together ordered by location in the direction of travel. US-12 and I-84 have no DMR sites yet. |
 | Ham Simplex, NOAA Wx, Beachnet | `k7abd/` |
-| RX NIFOG/MutAid, RX NPS Mt Rainier, RX GMRS/FRS/MURS, RX Business, RX Marine, ACS - GMRS | receive only (TX Prohibit On) |
+| RX NIFOG/MutAid, RX NPS Rainier, RX GMRS/FRS/MURS, RX Business, RX Marine, ACS - GMRS | receive only (TX Prohibit On) |
 
 GMRS/FRS channels are receive only: these radios are not Part 95 certified.
 
