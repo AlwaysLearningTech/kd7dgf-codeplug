@@ -13,9 +13,13 @@ Western Washington DMR/analog codeplugs for the Anytone AT-D578UV III Plus, AT-D
 
 Each Anytone folder has Channel, Zone (890: DMRZone), ScanList and TalkGroups (578: ContactTalkGroups, 890: DMRTalkGroups) CSVs. Talkgroups get State/Country/Remarks from Brandmeister when the Brandmeister talkgroup with that ID has a matching name. When region zones are built (see below), `GPSRoaming.CSV` is written too: the 578 and 890 hold 16 roaming points, the 878 32. A roaming radius is at most 65,535 m (40.7 mi): the radio stores it in 16 bits. A bigger region gets two (or more) points of that radius, each centered on a cluster of the region's repeaters, so R2 and R4–R8 have two each (14 points). Each build removes Anytone folders for CPS formats it no longer writes.
 
-**Digital contacts.** Local builds also write the DMR contact list (578/878: `DigitalContactList.CSV`, 890: `DMRDigitalContactList.CSV`) and the 890's NXDN list (`NXDigitalContactList.CSV`): every RadioID user in WA, OR, ID, MT and AK (`CONTACT_STATES` in `input/common/recipe.py`). RadioID usually has only a first name, so the build fills in missing names from the FCC amateur license database (licenses held by individuals: the active one, else the newest expired one). About 40 contacts keep a single name: club and other non-individual licenses, and callsigns the FCC doesn't have. Names longer than the radio's 16 characters become first name and last initial. The lists hold people's names and cities, so the public CI build and its release ZIP leave them out (`KD7DGF_DIGITAL_CONTACTS`); the encrypted full build includes them. The downloads are cached by dzcb (RadioID for a day, the FCC's 190 MB file for a week).
+**Digital contacts.** Local builds also write the DMR contact list (578/878: `DigitalContactList.CSV`, 890: `DMRDigitalContactList.CSV`) and the 890's NXDN list (`NXDigitalContactList.CSV`): every RadioID user in WA, OR, ID, MT and AK (`CONTACT_STATES` in `input/common/recipe.py`). RadioID usually has only a first name, so the build fills in missing names from the FCC amateur license database (licenses held by individuals: the active one, else the newest expired one). About 40 contacts keep a single name: club and other non-individual licenses, and callsigns the FCC doesn't have. Names longer than the radio's 16 characters become first name and last initial. The lists hold people's names and cities, so the public CI build and its release ZIP leave them out (`KD7DGF_DIGITAL_CONTACTS`). The downloads are cached by dzcb (RadioID for a day, the FCC's 190 MB file for a week).
 
 **FM radio memories.** `input/common/fm_broadcast.csv` lists the FM stations the state EAS plans name as monitoring sources (Local Primary stations), two or three per region in R1–R8 order. They are for emergency information, not entertainment: Washington from WA-PAWS Tab C5B (2021-09-14); Portland-Vancouver and the Columbia Gorge, which Oregon administers, from the Oregon State EAS Plan v15 (2018). The 890 shows the names. The 578 and 878 have no FM name column, so they get the frequencies only. The 890's JSON FM table has no names either, so import FM.CSV after a JSON import to get them. The radios have no AM broadcast band, so AM-only sources such as the state PEP KIRO 710 are reached through their FM partners (KIRO-FM 97.3 monitors 710).
+
+**AM airband.** `input/common/am_airband.csv` holds the airband memories by zone (890: memories and zones; 578: memories only, the first 100; the 878 has no airband tables). It starts with an Emergency zone: VHF and UHF guard (121.5, 243.0), the SAR on-scene frequency 123.1, and helicopter air-to-air 123.025, all scanned. Your Sea-Tac, Boeing Field, Renton, seaplane and airline channels follow, and Renton now has its own zone. Names must be unique, because the CPS zone table lists members by name: repeated names became name plus frequency (`SEA App 123.9`, `B FltTst 227.8`). A channel with no zone stays a memory only. The 578 leaves out the last one (S50 CTAF).
+
+**NOAA and the state relay.** The NOAA Wx channels use the NWS numbers (WX1 162.550 … WX7 162.525). Seattle (KHB60) and Portland (KIG98) are both WX1. `RX NIFOG/MA/NPS` also has `WA SRN 155.475`, a receive-only channel with no tone for the Washington State Relay Network, which carries state EAS traffic to broadcasters. `VLAW-31` on the same frequency stays at 156.7, per NIFOG.
 
 **JSON codeplugs (578, 878, 890).** 578 CPS 1.22, 878 CPS 4.01 (beta) and 890 CPS 1.06 can import and export a codeplug as JSON, which also carries the radio's settings (Optional Settings, keys, APRS, airband zones, Radio IDs, ...). Every build writes `anytone_json/578_1_22/`, `anytone_json/878_4_01/` and `anytone_json/890_1_06/`: each radio's settings from `input/Anytone/settings/` with this build's channels, zones, scan lists, talkgroups and GPS roaming, so one import loads everything and nothing has to be merged by hand. The settings folder holds your callsign, DMR ID and NXDN ID (public on RadioID anyway) and no repeater or contact data.
 
@@ -33,9 +37,7 @@ That keeps only the settings: the tables the build generates (channels except th
 
 ```text
 .env.example              template for the git-ignored .env (RepeaterBook token and User-Agent)
-.github/workflows/        public build, encrypted full build, release upload
-tools/
-  get-full-codeplug.sh    download and decrypt the latest encrypted full build
+.github/workflows/        public build (no regions), release upload
 input/
   common/                 shared by every radio
     k7abd/                hand-maintained zones (K7ABD CSV)
@@ -87,26 +89,22 @@ pip install tox
 tox                              # or: python3 input/generate_all.py with dzcb installed
 ```
 
-GitHub Actions runs the public build (no regions) on every push and pull request, and attaches its ZIP to each published release. The encrypted full build is described below.
+GitHub Actions runs the public build (no regions, no contact lists) on every push and pull request, and attaches its ZIP to each published release. Builds with the RepeaterBook regions are local only (below).
 
 ### RepeaterBook region zones
 
-RepeaterBook's export API needs an approved token (since 2026-03-31). Their terms don't allow redistributing the data, so the public build and release ZIPs leave the regions out. With a token there are two ways to get a build with them; without one, see [Without a token](#without-a-token-website-exports).
+RepeaterBook's export API needs an approved token (since 2026-03-31). App #174 (kd7dgf-codeplug, API terms 2026-12-08) is approved for private use only:
 
-First, request API access at <https://www.repeaterbook.com/api/token_request.php> (server/backend application), then create the token under <https://www.repeaterbook.com/user/api_apps.php>. Copy `.env.example` to `.env` and fill in the token and the User-Agent RepeaterBook approved; they must match exactly. `.env` is git-ignored; never commit it.
+- Builds are started by hand on your own computer. No GitHub Actions, cloud builds, schedules or unattended API calls, so CI never gets the token.
+- Each build makes one amateur export each for Washington, Oregon and Idaho (state IDs 53, 41, 16): at most 3 regions per rolling 24 hours, 1000 listings per export and 2000 unique listings per rolling 7 days. No nearby (radius) searches; dzcb uses state exports only. dzcb warns if an export comes back with exactly 1000 listings, since it was probably cut short.
+- Raw responses and intermediate files may be cached for up to an hour, then deleted. Finished radio files may be kept for your own radios.
+- No publication, sharing or redistribution of RepeaterBook data or of codeplugs built from it. The public build and release ZIPs leave the regions out.
 
-**On GitHub, encrypted (no local setup beyond `gh` and `age`).** The `build-full` job builds everything with the regions, keeps its log out of the public console, encrypts the result to the owner's [age](https://age-encryption.org) key, and keeps the artifact for 1 day. It runs on every push to main, or on demand with `gh workflow run codeplugs.yml`. Its token is stored in the `repeaterbook` environment, which only main can use; the `AGE_RECIPIENT` variable there holds the public key.
+Data courtesy of [RepeaterBook.com](https://www.repeaterbook.com).
 
-```sh
-gh secret set -f .env --env repeaterbook -R AlwaysLearningTech/kd7dgf-codeplug   # once, and after a token change
-tools/get-full-codeplug.sh       # downloads and decrypts the latest build into OUTPUT/full
-```
+Copy `.env.example` to `.env` and fill in the token from <https://www.repeaterbook.com/user/api_apps.php> and the User-Agent RepeaterBook approved; they must match exactly. `.env` is git-ignored; never commit it. Then build: `set -a; . ./.env; set +a; tox`. Without the token the build logs a warning and skips the regions; see [Without a token](#without-a-token-website-exports).
 
-The private key is `~/.config/age/key.txt` (`AGE_KEY` overrides it). Without the token secret the job skips with a notice.
-
-**Locally:** `set -a; . ./.env; set +a; tox`. Without the token the build logs a warning and skips the regions.
-
-Every build deletes the RepeaterBook API responses (dzcb's `repeaters_*.json` cache) and the intermediate files in `OUTPUT/*/cache/` when it finishes, so only the finished radio files are kept. RepeaterBook's terms limit retention to the build itself. `generate_all.py` purges once at the end, so the second radio's build reuses the first one's responses instead of requesting them again. The GitHub full build runs one at a time.
+Every build deletes the RepeaterBook API responses (dzcb's `repeaters_*.json` cache) and the intermediate files in `OUTPUT/*/cache/` when it finishes, so only the finished radio files are kept. RepeaterBook's terms limit retention to the build itself. `generate_all.py` purges once at the end, so the second radio's build reuses the first one's responses instead of requesting them again.
 
 #### Without a token: website exports
 

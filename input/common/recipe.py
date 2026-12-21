@@ -373,6 +373,8 @@ def recipe(**kwargs):
         anytone_channel_overrides=APRS_OVERRIDES,
         # FM radio memories: the EAS monitoring-source (Local Primary) FM stations of each region, from the state EAS plans
         anytone_fm_broadcast=COMMON / "fm_broadcast.csv",
+        # AM airband memories and zones (890; the 578 gets the memories, the first 100)
+        anytone_am_airband=COMMON / "am_airband.csv",
         digital_contacts_friends=FRIENDS,
     )
     shared.update(kwargs)

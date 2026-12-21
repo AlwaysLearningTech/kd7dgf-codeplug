@@ -1,0 +1,102 @@
+Zone,Name,Frequency,Scan
+Emergency,Guard VHF 121.5,121.5,Yes
+Emergency,Guard UHF 243.0,243,Yes
+Emergency,SAR 123.1,123.1,Yes
+Emergency,Heli A/A 123.025,123.025,Yes
+KSEA,SEA App 123.9,123.9,Yes
+KSEA,SEA App 127.1,127.1,Yes
+KSEA,SEA App 128.5,128.5,Yes
+KSEA,SEA App 254.4,254.4,Yes
+KSEA,SEA App 284.7,284.7,Yes
+KSEA,SEA App 306.9,306.9,Yes
+KSEA,SEA App 338.2,338.2,Yes
+KSEA,SEA A076 290.9,290.9,Yes
+KSEA,SEA A076 125.6,125.6,Yes
+KSEA,SEA A161 126.5,126.5,Yes
+KSEA,SEA A161 377.15,377.15,Yes
+KSEA,KSEA App/Dep 199,120.1,Yes
+KSEA,SEA A301 125.9,125.9,Yes
+KSEA,SEA A301 120.4,120.4,Yes
+KSEA,SEA A301 269.125,269.125,Yes
+KSEA,SEA Rwy 119.2,119.2,Yes
+KSEA,SEA Rwy 133.65,133.65,Yes
+KSEA,SEA Rwy 273.45,273.45,Yes
+KSEA,KSEA Gate Contro,126.25,Yes
+KSEA,KSEA Ground Cont,121.7,Yes
+KSEA,KSEA North Ramp/,126.875,Yes
+KSEA,KSEA South Ramp,122.275,Yes
+KSEA,KSEA Tower 16L/3,119.9,Yes
+KSEA,KSEA Tower 16R/3,120.95,Yes
+KSEA,KSEA Tower UHF,239.3,Yes
+KSEA,KSEA Unicom,122.95,Yes
+KBFI,KBFI Tower (309-,118.3,No
+KBFI,KBFI Tower (120-,120.6,No
+KBFI,KBFI Ground Cont,121.9,No
+KBFI,KBFI Clearance D,132.4,No
+KBFI,KBFI Tower,257.8,No
+KBFI,B Test 123.225,123.225,No
+KBFI,B Test 123.25,123.25,No
+KBFI,B Test 123.275,123.275,No
+KBFI,B Test 123.325,123.325,No
+KBFI,B Test 123.35,123.35,No
+KBFI,B Test 123.425,123.425,No
+KBFI,B Test 123.475,123.475,No
+KBFI,Boeing Operation,123.55,No
+KBFI,B FltTst 227.8,227.8,No
+KBFI,B FltTst 239.85,239.85,No
+KBFI,B FltTst 239.9,239.9,No
+KBFI,B FltTst 240,240,No
+KBFI,B FltTst 252.2,252.2,No
+KBFI,B FltTst 257.475,257.475,No
+KBFI,B FltTst 257.525,257.525,No
+KBFI,B FltTst 262.5,262.5,No
+KBFI,B FltTst 266.4,266.4,No
+KBFI,B FltTst 272.525,272.525,No
+KBFI,B FltTst 287.2,287.2,No
+KBFI,B FltTst 291.8,291.8,No
+KBFI,B FltTst 292.1,292.1,No
+KBFI,B FltTst 299.95,299.95,No
+KBFI,B FltTst 300,300,No
+KBFI,B FltTst 341.6,341.6,No
+KBFI,B FltTst 349.6,349.6,No
+KBFI,B FltTst 355.6,355.6,No
+KBFI,B FltTst 361.5,361.5,No
+KRNT,KRNT Ground,121.6,No
+KRNT,KRNT Unicom,122.85,No
+KRNT,KRNT Boeing Rent,123.35,No
+KRNT,KRNT Tower VHF,124.7,No
+KRNT,KRNT Tower UHF,256.9,No
+LkUnionSEA/HELI,Long Acres Helic,133.775,No
+LkUnionSEA/HELI,Kenmore Seaplane,122.7,No
+LkUnionSEA/HELI,Lake Union Seapl,122.9,No
+Airline,Aircraft Service,128.925,No
+Airline,Alaska 130.875,130.875,No
+Airline,Alaska 131.2,131.2,No
+Airline,American 129.225,129.225,No
+Airline,American 130.225,130.225,No
+Airline,Atlanta Radio,131.225,No
+Airline,British Airways,130.05,No
+Airline,Deicing,130.925,No
+Airline,Delta D 130.525,130.525,No
+Airline,Delta D 131.9,131.9,No
+Airline,Delta Airlines-M,131.7,No
+Airline,Delta Airlines-O,130.1,No
+Airline,FedEx,131.925,No
+Airline,Frontier Airline,130.825,No
+Airline,Horizon Air Ops,130.725,No
+Airline,Integrated Air S,131.625,No
+Airline,Jet Blue,136.5,No
+Airline,Southwest Airlin,130.85,No
+Airline,UPS,129.425,No
+Airline,United 130.175,130.175,No
+Airline,United 130.325,130.325,No
+Airline,United 129.5,129.5,No
+,ARINC San Franci,131.8,No
+,B FltTst 363.325,363.325,No
+,B FltTst 363.35,363.35,No
+,B FltTst 365,365,No
+,B FltTst 367.6,367.6,No
+,Signature Aviati,129.025,No
+,Modern Aviation,131.025,No
+,SkyServic,131.75,No
+,S50 CTAF,122.8,No
