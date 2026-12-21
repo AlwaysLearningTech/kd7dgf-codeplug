@@ -371,6 +371,8 @@ def recipe(**kwargs):
         # list is cut to the radio's 50 channels, it takes slot 50
         anytone_scanlist_keep=(CALL_CHANNEL,),
         anytone_channel_overrides=APRS_OVERRIDES,
+        # FM radio memories: the EAS monitoring-source (Local Primary) FM stations of each region, from the state EAS plans
+        anytone_fm_broadcast=COMMON / "fm_broadcast.csv",
         digital_contacts_friends=FRIENDS,
     )
     shared.update(kwargs)
