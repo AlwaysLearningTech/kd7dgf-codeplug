@@ -1,9 +1,26 @@
 Zone Name,Lat,Long,Distance,Unit,Band(2m;1.25m;70cm),Use,Operational Status,Analog,Exclusive,Roam,Lead,Lead Bands
-R1 Seattle,47.6100,-122.2500,30,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
-R2 North Sound,48.4200,-122.3300,50,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
-R3 South Sound,47.1000,-122.7000,35,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
-R4 Olympic Pen,48.0000,-123.6000,60,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
-R5 SW WA/PDX,45.9000,-122.7000,55,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
-R6 Central WA,47.1000,-120.4000,70,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
-R7 Tri-Cities,46.2500,-119.2500,50,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
-R8 Spokane/NE,47.6600,-117.4300,70,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R1 Seattle,47.6600,-122.3300,20,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R2 Eastside,47.6000,-122.0500,25,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R3 South King,47.3600,-122.2200,15,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R4 Tacoma,47.1700,-122.4200,20,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R5 Everett,47.9800,-122.1500,25,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R6 North Sound,48.6500,-122.4500,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R7 Kitsap/OlyPen,47.8500,-123.0000,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R8 Olympia,46.8500,-122.8500,35,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R9 WA Coast,46.7500,-123.8000,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R10 Vancouver WA,45.7200,-122.6000,30,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R11 Yakima/Ellen,46.8000,-120.5000,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R12 Wenatchee,47.7000,-120.0000,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R13 Tri-Cities,46.2500,-119.2500,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R14 Spokane,47.6600,-117.4300,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R15 PDX West,45.5000,-122.8800,15,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R16 PDX East,45.4200,-122.5500,18,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R17 N ID,47.7000,-116.7000,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R18 Salem,44.9500,-123.0000,30,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R19 Eugene/Corv,44.3000,-123.1000,35,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R20 Bend,44.1000,-121.3000,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R21 Medford,42.3500,-122.9000,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R22 Boise,43.6000,-116.2500,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R23 Lewiston,46.4000,-116.9500,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R24 Twin Falls,42.6000,-114.4500,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm
+R25 Pocatello/IF,43.2000,-112.2000,40,miles,2m;1.25m;70cm,OPEN,On-Air,Yes,Yes,Yes,2,2m;70cm

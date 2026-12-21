@@ -339,6 +339,13 @@ APRS_OVERRIDES = (
         "set": {"Busy Lock/TX Permit": "Channel Free", "Ana APRS Mute": "1"},
     },
 )
+# The channel each zone starts on, as both its A (main) and B (sub) channel, from the zones set by hand on the 890 (2026-12-20c export). PNWDigital zones would otherwise start on Audio Test 2, their first channel alphabetically; every PNWDigital site has Local 1. The first matching rule wins; other zones start on their first channel.
+ZONE_DEFAULTS = (
+    {"zone": "ACS - Data$", "channel": "D02-APRS"},
+    {"zone": "Seattle/(Central|North|West)$", "channel": "Seattle 1 "},
+    {"zone": "Sea W Tiger2 V$", "channel": "Metro 2 "},
+    {"zone": ".*", "channel": "Local 1 "},
+)
 # Marked as friends in the JSON codeplugs' digital contact lists
 FRIENDS = ("KM7ADN",)
 
@@ -371,6 +378,7 @@ def recipe(**kwargs):
         # list is cut to the radio's 50 channels, it takes slot 50
         anytone_scanlist_keep=(CALL_CHANNEL,),
         anytone_channel_overrides=APRS_OVERRIDES,
+        anytone_zone_defaults=ZONE_DEFAULTS,
         # FM radio memories: the EAS monitoring-source (Local Primary) FM stations of each region, from the state EAS plans
         anytone_fm_broadcast=COMMON / "fm_broadcast.csv",
         # AM airband memories and zones (890; the 578 gets the memories, the first 100)

@@ -1,31 +1,37 @@
 Frequency,Name,Scan,Region,EAS Area,Role,Source
-97.3,Seattle KIRO-FM,Add,R1,Central Puget Sound,LP (monitors KIRO-AM 710 state PEP),WA-PAWS Tab C5B 9.14.21
-88.5,Seattle KNKX,Add,R1,Central Puget Sound,LP and western WA relay,WA-PAWS Tab C5B 9.14.21
-92.9,Bham KISM,Add,R2,Northern Puget Sound,LP (with KGMI 790),WA-PAWS Tab C5B 9.14.21
-96.1,Olympia KXXO,Add,R3,Mason/Thurston,LP,WA-PAWS Tab C5B 9.14.21
-96.9,Olympia KYYO,Add,R3,Mason/Thurston,LP,WA-PAWS Tab C5B 9.14.21
-95.1,Centrla KITI-FM,Add,R3,Lewis,LP (with KITI 1420),WA-PAWS Tab C5B 9.14.21
-89.3,PtAngls KVIX,Add,R4,Clallam East,LP,WA-PAWS Tab C5B 9.14.21
-101.7,PtAngls K269FX,Add,R4,Clallam East,LP KONP 1450 translator,WA-PAWS Tab C5B 9.14.21
-101.3,Sequim K267CT,Add,R4,Clallam East,LP KONP 1450 translator,WA-PAWS Tab C5B 9.14.21
-96.7,Forks KBDB,Add,R4,Clallam West,LP,WA-PAWS Tab C5B 9.14.21
-104.7,Aberdeen KDUX,Add,R4,Coastal,LP (with KXRO 1320),WA-PAWS Tab C5B 9.14.21
-102.1,Aberdeen KSWW,Add,R4,Coastal,LP,WA-PAWS Tab C5B 9.14.21
-105.5,Longview KUKN,Add,R5,Cowlitz/Wahkiakum,LP,WA-PAWS Tab C5B 9.14.21
-107.1,Longview KRQT,Add,R5,Cowlitz/Wahkiakum,LP,WA-PAWS Tab C5B 9.14.21
-101.1,Portland KXL-FM,Add,R5,Portland Metro (incl. Clark Co. WA),LP,Oregon State EAS Plan v15 2018-08-01
-91.5,Portland KOPB,Add,R5,Portland Metro (incl. Clark Co. WA),LP and Oregon state PEP,Oregon State EAS Plan v15 2018-08-01
-92.7,Dalles KMSW,Add,R5,Columbia Gorge (incl. Skamania and Klickitat Co. WA),LP,Oregon State EAS Plan v15 2018-08-01
-102.9,HoodRivr KMSW,Add,R5,Columbia Gorge (incl. Skamania and Klickitat Co. WA),LP KMSW translator,Oregon State EAS Plan v15 2018-08-01
-95.3,Ellnsbrg KXLE-FM,Add,R6,Kittitas,LP (with KXLE 1240),WA-PAWS Tab C5B 9.14.21
-94.5,Yakima KATS,Add,R6,Yakima Valley,LP-1,WA-PAWS Tab C5B 9.14.21
-105.7,Yakima KRSE,Add,R6,Yakima Valley,LP-2,WA-PAWS Tab C5B 9.14.21
-102.1,Wenatch KPQ-FM,Add,R6,North Central,LP (with KPQ 560),WA-PAWS Tab C5B 9.14.21
-99.3,MosesLk KDRM,Add,R6,North Central,LP (with KBSN 1470),WA-PAWS Tab C5B 9.14.21
-92.7,Omak KCNW,Add,R6,Okanogan,LP (with KOMW 680),WA-PAWS Tab C5B 9.14.21
-104.3,Omak KZBE,Add,R6,Okanogan,LP,WA-PAWS Tab C5B 9.14.21
-105.3,TriCity KONA-FM,Add,R7,Columbia Basin,LP (with KONA 610),WA-PAWS Tab C5B 9.14.21
-102.7,TriCity KORD,Add,R7,Columbia Basin,LP,WA-PAWS Tab C5B 9.14.21
-99.9,Spokane KXLY-FM,Add,R8,Inland Northwest,LP-1 (with KXLY 920),WA-PAWS Tab C5B 9.14.21
-94.5,Spokane KHTQ,Add,R8,Inland Northwest,LP,WA-PAWS Tab C5B 9.14.21
-91.1,Spokane KPBX,Add,R8,Inland Northwest,LP and eastern WA relay,WA-PAWS Tab C5B 9.14.21
+97.3,Seattle KIRO-FM,Add,R1 Seattle,Central Puget Sound,LP (monitors KIRO-AM 710 state PEP),WA-PAWS Tab C5B 9.14.21
+88.5,Seattle KNKX,Add,R1 Seattle,Central Puget Sound,LP and western WA relay,WA-PAWS Tab C5B 9.14.21
+92.9,Bham KISM,Add,R6 North Sound,Northern Puget Sound,LP (with KGMI 790),WA-PAWS Tab C5B 9.14.21
+96.1,Olympia KXXO,Add,R8 Olympia,Mason/Thurston,LP,WA-PAWS Tab C5B 9.14.21
+96.9,Olympia KYYO,Add,R8 Olympia,Mason/Thurston,LP,WA-PAWS Tab C5B 9.14.21
+95.1,Centrla KITI-FM,Add,R8 Olympia,Lewis,LP (with KITI 1420),WA-PAWS Tab C5B 9.14.21
+89.3,PtAngls KVIX,Add,R7 Kitsap/OlyPen,Clallam East,LP,WA-PAWS Tab C5B 9.14.21
+101.7,PtAngls K269FX,Add,R7 Kitsap/OlyPen,Clallam East,LP KONP 1450 translator,WA-PAWS Tab C5B 9.14.21
+101.3,Sequim K267CT,Add,R7 Kitsap/OlyPen,Clallam East,LP KONP 1450 translator,WA-PAWS Tab C5B 9.14.21
+96.7,Forks KBDB,Add,R7 Kitsap/OlyPen,Clallam West,LP,WA-PAWS Tab C5B 9.14.21
+104.7,Aberdeen KDUX,Add,R9 WA Coast,Coastal,LP (with KXRO 1320),WA-PAWS Tab C5B 9.14.21
+102.1,Aberdeen KSWW,Add,R9 WA Coast,Coastal,LP,WA-PAWS Tab C5B 9.14.21
+105.5,Longview KUKN,Add,R10 Vancouver WA,Cowlitz/Wahkiakum,LP,WA-PAWS Tab C5B 9.14.21
+107.1,Longview KRQT,Add,R10 Vancouver WA,Cowlitz/Wahkiakum,LP,WA-PAWS Tab C5B 9.14.21
+101.1,Portland KXL-FM,Add,R16 PDX East,Portland Metro (incl. Clark Co. WA),LP,Oregon State EAS Plan v15 2018-08-01
+91.5,Portland KOPB,Add,R16 PDX East,Portland Metro (incl. Clark Co. WA),LP and Oregon state PEP,Oregon State EAS Plan v15 2018-08-01
+92.7,Dalles KMSW,Add,,Columbia Gorge (incl. Skamania and Klickitat Co. WA),LP,Oregon State EAS Plan v15 2018-08-01
+102.9,HoodRivr KMSW,Add,,Columbia Gorge (incl. Skamania and Klickitat Co. WA),LP KMSW translator,Oregon State EAS Plan v15 2018-08-01
+95.3,Ellnsbrg KXLE-FM,Add,R11 Yakima/Ellen,Kittitas,LP (with KXLE 1240),WA-PAWS Tab C5B 9.14.21
+94.5,Yakima KATS,Add,R11 Yakima/Ellen,Yakima Valley,LP-1,WA-PAWS Tab C5B 9.14.21
+105.7,Yakima KRSE,Add,R11 Yakima/Ellen,Yakima Valley,LP-2,WA-PAWS Tab C5B 9.14.21
+102.1,Wenatch KPQ-FM,Add,R12 Wenatchee,North Central,LP (with KPQ 560),WA-PAWS Tab C5B 9.14.21
+99.3,MosesLk KDRM,Add,R12 Wenatchee,North Central,LP (with KBSN 1470),WA-PAWS Tab C5B 9.14.21
+92.7,Omak KCNW,Add,R12 Wenatchee,Okanogan,LP (with KOMW 680),WA-PAWS Tab C5B 9.14.21
+104.3,Omak KZBE,Add,R12 Wenatchee,Okanogan,LP,WA-PAWS Tab C5B 9.14.21
+105.3,TriCity KONA-FM,Add,R13 Tri-Cities,Columbia Basin,LP (with KONA 610),WA-PAWS Tab C5B 9.14.21
+102.7,TriCity KORD,Add,R13 Tri-Cities,Columbia Basin,LP,WA-PAWS Tab C5B 9.14.21
+99.9,Spokane KXLY-FM,Add,R14 Spokane,Inland Northwest,LP-1 (with KXLY 920),WA-PAWS Tab C5B 9.14.21
+94.5,Spokane KHTQ,Add,R14 Spokane,Inland Northwest,LP,WA-PAWS Tab C5B 9.14.21
+91.1,Spokane KPBX,Add,R14 Spokane,Inland Northwest,LP and eastern WA relay,WA-PAWS Tab C5B 9.14.21
+93.3,Eugene KKNU,Add,R19 Eugene/Corv,South Valley,LP-1,Oregon State EAS Plan v15 2018-08-01
+91.1,Eugene KWAX,Add,R19 Eugene/Corv,South Valley,LP-2 and state primary,Oregon State EAS Plan v15 2018-08-01
+103.1,Corvalis KOAC,Add,R19 Eugene/Corv,South Valley,State primary (with KOAC 550),Oregon State EAS Plan v15 2018-08-01
+101.7,Bend KLRR,Add,R20 Bend,Central Oregon,LP-1,Oregon State EAS Plan v15 2018-08-01
+91.3,Bend KOAB,Add,R20 Bend,Central Oregon,LP-2 (OPB),Oregon State EAS Plan v15 2018-08-01
+105.3,Roseburg KWRZ,Add,R21 Medford,Southern Oregon,State primary (KWAX network; the area's LPs are TV),Oregon State EAS Plan v15 2018-08-01
