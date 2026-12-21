@@ -1,12 +1,4 @@
 [
-{"ID":"1","Valid":"1","Scan":"1","RxFre":"94.9"}
-{"ID":"2","Valid":"1","Scan":"1","RxFre":"88.5"}
-{"ID":"3","Valid":"1","Scan":"1","RxFre":"90.3"}
-{"ID":"4","Valid":"1","Scan":"1","RxFre":"97.3"}
-{"ID":"5","Valid":"1","Scan":"1","RxFre":"98.1"}
-{"ID":"7","Valid":"1","Scan":"1","RxFre":"99.9"}
-{"ID":"8","Valid":"1","Scan":"1","RxFre":"91.1"}
-{"ID":"9","Valid":"1","Scan":"1","RxFre":"91.9"}
-{"ID":"10","Valid":"1","Scan":"1","RxFre":"90.3"}
-{"ID":"101","Valid":"1","Scan":"0","RxFre":"88"}
+{"ID":"1","Valid":"1","Scan":"1","RxFre":"108"}
+{"ID":"101","Valid":"1","Scan":"0","RxFre":"108"}
 ]
