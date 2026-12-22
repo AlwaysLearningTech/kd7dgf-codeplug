@@ -38,6 +38,7 @@ The CSV-only route still works: import all the CSVs in the radio's `anytone/` fo
 **Once per radio** (the build doesn't set these)
 
 - Talker Alias **off** and Group Call Hang Time **1000 ms** (PNWDigital).
+- 878 only: SMS Format **DMR**. Its CPS 4.01 beta exports `Cur_Opt_Ex.json` empty, so the build can't set it (the 578 and 890 get it from the build).
 - GPS **on**; GPS (zone) roaming **off** normally, because it disables the sub channel. Put it on a PF key for trips.
 
 ## 3. Change a radio setting
@@ -48,6 +49,7 @@ The JSON settings (Optional Settings, keys, APRS, band plan, …) live in `input
 python -m dzcb.anytone_json settings --keep-shared "<CPS JSON export folder>" input/Anytone/settings
 ```
 
+- Settings that should match on every radio (TX preamble 300 ms, Last Caller call sign, Digital Monitor double slot, Time Display off, Key Tone and Startup Sound off, SMS Format DMR, MEM Zone A/B on the first zone) are set by the build from `ANYTONE_OPTIONS` in `input/common/recipe.py`, whatever the exports say. Change them there, not in CPS.
 - The export must come from a radio read. An export from a CPS that never read a radio has every option zero and band plan 0; importing it changes the radio's band plan, and CPS then won't write to the radio. dzcb refuses such an export.
 - All three radios are on band plan 14. The build never changes the band plan: it comes from these settings, and the build only leaves out channels a radio can't tune.
 - If the export renames the index file, put the old name back (`D878UV/4_01-JSON.LSTJ`, `D890UV/1_06-JSON.LSTJ`).
@@ -80,6 +82,7 @@ Edit only `input/common/`:
 - **Seattle DMR+:** talkgroups and timeslots are placeholders until each trustee confirms. W7WWI East Tiger 442.025 is left out (it collides with Seattle/Cap Hill).
 - **WW7MST:** the NW Hospital and Tacoma General repeaters are down; T44MST and the hospital channels wait on the members site.
 - **Idaho** EAS FM stations aren't in `fm_broadcast.csv` yet.
+- **Never import `OptionalSetting.CSV`**: it can corrupt the codeplug, and CPS's own export of it writes 0 for about half the settings. The JSON carries Optional Settings in `option.json` and `Cur_Opt_Ex.json`.
 - **CPS JSON import bugs** (not build problems; the JSON dzcb writes has the right values): GPS roaming radii zeroed (890: all; 878: about half) and alert tone frequencies zeroed (890, 878). That's why the extra CSVs are imported.
 - **878:** the first JSON import (2026-12-20) failed on the band plan; fixed, since its settings now come from the 4.01b radio read. The CSV-only route is untested.
 - **OpenGD77** columns haven't been checked against a current OpenGD77 CPS export.

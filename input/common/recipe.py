@@ -346,6 +346,19 @@ ZONE_DEFAULTS = (
     {"zone": "Sea W Tiger2 V$", "channel": "Metro 2 "},
     {"zone": ".*", "channel": "Local 1 "},
 )
+# Optional Settings set the same on every Anytone JSON codeplug (option.json keys; values as CPS stores them, checked against the radios' exports and NeonPlug's 890 settings map)
+ANYTONE_OPTIONS = {
+    "Preamble": "5",  # TX preamble duration 300 ms (60 ms steps)
+    "LastCallDis": "2",  # Last Caller: call sign
+    "DigiMoni": "2",  # Digital Monitor: double slot
+    "DateDisKind": "0",  # Time Display: off
+    "Beep": "0",  # Key Tone: off
+    "Boot_Sound": "0",  # Startup Sound: off
+    "SmsFormat": "2",  # SMS Format: DMR (as the 878 exported it after DMR was picked); in Cur_Opt_Ex.json, which the 878's CPS 4.01 beta leaves empty, so set it by hand there
+    # MEM Zone A/B: the zone each side (A main, B sub) was last on, saved by the radio; zone numbers move between builds, so start both on the first zone (R1 Seattle)
+    "Work_Zone1": "0",
+    "Work_Zone2": "0",
+}
 # Marked as friends in the JSON codeplugs' digital contact lists
 FRIENDS = ("KM7ADN",)
 
@@ -383,6 +396,7 @@ def recipe(**kwargs):
         anytone_fm_broadcast=COMMON / "fm_broadcast.csv",
         # AM airband memories and zones (890; the 578 gets the memories, the first 100)
         anytone_am_airband=COMMON / "am_airband.csv",
+        anytone_options=ANYTONE_OPTIONS,
         digital_contacts_friends=FRIENDS,
     )
     shared.update(kwargs)
