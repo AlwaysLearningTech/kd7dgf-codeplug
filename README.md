@@ -49,7 +49,7 @@ The JSON settings (Optional Settings, keys, APRS, band plan, …) live in `input
 python -m dzcb.anytone_json settings --keep-shared "<CPS JSON export folder>" input/Anytone/settings
 ```
 
-- Settings that should match on every radio (TX preamble 300 ms, Last Caller call sign, Digital Monitor double slot, Time Display off, Key Tone and Startup Sound off, SMS Format DMR, MEM Zone A/B on the first zone) are set by the build from `ANYTONE_OPTIONS` in `input/common/recipe.py`, whatever the exports say. Change them there, not in CPS.
+- Settings that should match on every radio (TX preamble 300 ms, Last Caller call sign, Digital Monitor double slot, Time Display off, Key Tone and Startup Sound off, SMS Format DMR, GPS on, MEM Zone A/B on the first zone, ACS - UHF) are set by the build from `ANYTONE_OPTIONS` in `input/common/recipe.py`, whatever the exports say. Change them there, not in CPS.
 - The export must come from a radio read. An export from a CPS that never read a radio has every option zero and band plan 0; importing it changes the radio's band plan, and CPS then won't write to the radio. dzcb refuses such an export.
 - All three radios are on band plan 14. The build never changes the band plan: it comes from these settings, and the build only leaves out channels a radio can't tune.
 - If the export renames the index file, put the old name back (`D878UV/4_01-JSON.LSTJ`, `D890UV/1_06-JSON.LSTJ`).
@@ -66,7 +66,7 @@ Edit only `input/common/`:
 | Highway zones RT-… | `routes.csv`, `dmr_sites.csv` |
 | Which repeaters a region or highway zone starts with | `leads.csv` |
 | PNWDigital / SeattleDMR feed zones | `exclude.csv`, `order.csv`, `replacements.csv` (never copy feed rows in) |
-| Zone order | `order.csv` (regions stay first: GPS roaming refers to them by position) |
+| Zone order | `order.csv` (ACS zones first, then the regions; GPS roaming points are numbered from the final order at build time) |
 | Zone default channel, APRS channel options, DMR friends | `recipe.py` (`ZONE_DEFAULTS`, `APRS_OVERRIDES`, `FRIENDS`) |
 | FM broadcast and airband memories | `fm_broadcast.csv`, `am_airband.csv` |
 
@@ -78,7 +78,7 @@ Edit only `input/common/`:
 
 ## Pending
 
-- **890 NXDN:** KB7SIK 444.925 (RAN 10) is being added from your NXDN sample export.
+- **Backlog: 890 NXDN.** The radio switches between NXDN and DMR mode as a whole; an NXDN channel is a D-Digital channel with RAN (EnRan/DeRan) and the NXDN talkgroup's 0-based list position (NxdnIdNum), talkgroups in `PrivateContacts.json` (from the 1_06c 2026.12.20c export: KB7SIK 444.925, RAN 10, World Wide 65000, zone NXDN). Talkgroups to come from the public G4KLX NXDN host list, not RepeaterBook.
 - **Seattle DMR+:** talkgroups and timeslots are placeholders until each trustee confirms. W7WWI East Tiger 442.025 is left out (it collides with Seattle/Cap Hill).
 - **WW7MST:** the NW Hospital and Tacoma General repeaters are down; T44MST and the hospital channels wait on the members site.
 - **Idaho** EAS FM stations aren't in `fm_broadcast.csv` yet.

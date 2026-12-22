@@ -355,7 +355,8 @@ ANYTONE_OPTIONS = {
     "Beep": "0",  # Key Tone: off
     "Boot_Sound": "0",  # Startup Sound: off
     "SmsFormat": "2",  # SMS Format: DMR (as the 878 exported it after DMR was picked); in Cur_Opt_Ex.json, which the 878's CPS 4.01 beta leaves empty, so set it by hand there
-    # MEM Zone A/B: the zone each side (A main, B sub) was last on, saved by the radio; zone numbers move between builds, so start both on the first zone (R1 Seattle)
+    "Gps": "1",  # GPS receiver on (APRS position, GPS roaming)
+    # MEM Zone A/B: the zone each side (A main, B sub) was last on, saved by the radio; zone numbers move between builds, so start both on the first zone (ACS - UHF)
     "Work_Zone1": "0",
     "Work_Zone2": "0",
 }

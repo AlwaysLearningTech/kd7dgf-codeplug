@@ -1,4 +1,10 @@
 zones,contacts,channels
+ACS - UHF,,
+ACS - VHF,,
+ACS - 1.25m,,
+ACS - Data,,
+ACS - GMRS,,
+ACS - Narrow,,
 R1 Seattle,,
 R2 Eastside,,
 R3 South King,,
@@ -24,12 +30,6 @@ R22 Boise,,
 R23 Lewiston,,
 R24 Twin Falls,,
 R25 Pocatello/IF,,
-ACS - UHF,,
-ACS - VHF,,
-ACS - 1.25m,,
-ACS - Data,,
-ACS - GMRS,,
-ACS - Narrow,,
 WW7MST,,
 Seattle/Central,,Seattle 1 SCE
 Seattle/North,,Seattle 1 LFP

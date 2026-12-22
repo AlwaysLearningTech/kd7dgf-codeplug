@@ -132,7 +132,7 @@ input/
     repeaterbook/         your RepeaterBook website exports (git-ignored, local only)
       PNW-all.csv         one statewide export, WA/OR/ID (any name works)
       routes/             highway exports
-    order.csv             zone order; regions first so GPS Roaming indexes stay stable
+    order.csv             zone order; ACS zones first, then the regions
     exclude.csv           zones dropped from the PNWDigital/SeattleDMR feeds
     replacements.csv      name replacements (regex)
     scanlists.json        extra scan lists

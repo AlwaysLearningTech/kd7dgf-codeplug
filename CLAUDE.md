@@ -15,7 +15,7 @@ Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c) and
 - `.github/workflows/codeplugs.yml`: `build` (public, no token, no contact lists), `upload` (release ZIP of the public build).
 - `k7abd/Analog__*.csv`, `Digital-Others__*.csv` and `Talkgroups__*.csv` are hand-maintained. PNWDigital and SeattleDMR zones come from the network feeds, so change those with `exclude.csv` / `order.csv` / `replacements.csv`, never by copying feed rows in.
 - `leads.csv` pins repeaters first in region (`R1`…) and highway (`RT-…`) zones; it holds only call signs, frequencies and notes, never RepeaterBook rows. `routes.csv` maps highway zones to exports in `repeaterbook/routes/`; several rows per zone join state exports.
-- `order.csv` pins the region zones (`R1`–`R25`) first. GPS Roaming points refer to zones by index, so never insert zones above them.
+- `order.csv` puts the ACS zones first, then the region zones (`R1`–`R25`). dzcb numbers GPS Roaming points from the final zone order, so reordering is safe; settings that point at a zone by position (578 priority zones, APRS channel) need checking after a reorder.
 
 ## Rules
 
