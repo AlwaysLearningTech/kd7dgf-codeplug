@@ -35,8 +35,7 @@ jobs:
             echo "::error::RepeaterBook exports are committed under input/common/repeaterbook; remove them from git and its history"
             exit 1
           fi
-      # Never a RepeaterBook token in CI: the API terms allow only manually
-      # started builds on the owner's own computer, and this output is public.
+      # Never RepeaterBook data in CI: this output is public.
       - name: Build Codeplugs
         run: tox
       - name: Archive Codeplugs

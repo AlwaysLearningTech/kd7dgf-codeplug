@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 
 import attr
+from dzcb import anytone_json
 from dzcb import appdir
 from dzcb import repeaterbook
 from dzcb.recipe import CodeplugRecipe
@@ -108,9 +109,7 @@ def add_call_channel_to_region_zones(cache_dir, zones=None):
 
 def purge_repeaterbook_data(output_root):
     """
-    Delete RepeaterBook API responses and the intermediate K7ABD files built
-    from them. RepeaterBook's terms limit retention to the build itself; only
-    the finished radio files are kept.
+    Delete the intermediate K7ABD files built from RepeaterBook data (and any API responses an older dzcb cached). Only the finished radio files are kept.
     """
     for cached in Path(appdir.user_cache_dir).glob("repeaters_*.json"):
         cached.unlink()
@@ -276,6 +275,24 @@ def order_route_zones(codeplug, positions=None, zones=None):
     return attr.evolve(codeplug, zones=new_zones, scanlists=new_scanlists)
 
 
+# amateur bands the radios transmit on, MHz
+TRANSMIT_BANDS = ((144, 148), (222, 225), (420, 450))
+
+
+def check_transmit(json_dir):
+    """Stop the build if a channel could transmit outside the amateur bands: GMRS, marine, NIFOG and the like are receive only (PTT Prohibit, "OVIE" in the JSON)."""
+    wrong = []
+    for ch in anytone_json.read_json_records(Path(json_dir) / anytone_json.CHANNELS_JSON):
+        if int(ch["ID"]) >= anytone_json.VFO_FIRST_ID or ch["OVIE"] == "1":
+            continue
+        shift = {"0": 0, "1": 1, "2": -1}[ch["Dup"]] * float(ch["Offset_Fre"])
+        tx = float(ch["RX_Fre"]) + shift
+        if not any(low <= tx <= high for low, high in TRANSMIT_BANDS):
+            wrong.append("{} ({:.4f} MHz)".format(ch["Name"], tx))
+    if wrong:
+        raise ValueError("{}: channels can transmit outside the amateur bands: {}".format(json_dir, ", ".join(wrong)))
+
+
 class Recipe(CodeplugRecipe):
     def build_codeplug(self):
         super().build_codeplug()
@@ -304,6 +321,13 @@ class Recipe(CodeplugRecipe):
                 if folder.is_dir() and folder.name not in self.output_anytone:
                     shutil.rmtree(folder)
         super().anytone()
+        json_dirs = sorted(p for p in Path(self.output_dir).glob("anytone_json/*") if p.is_dir())
+        for folder in json_dirs:
+            check_transmit(folder)
+        # anytone_json_only leaves no CSV codeplug folders behind
+        csv_root = Path(self.output_dir) / "anytone"
+        if json_dirs and csv_root.is_dir() and not any(p.is_dir() for p in csv_root.iterdir()):
+            shutil.rmtree(csv_root)
 
     def generate(self, output_dir):
         try:
@@ -355,7 +379,15 @@ ANYTONE_OPTIONS = {
     "Beep": "0",  # Key Tone: off
     "Boot_Sound": "0",  # Startup Sound: off
     "SmsFormat": "2",  # SMS Format: DMR (as the 878 exported it after DMR was picked); in Cur_Opt_Ex.json, which the 878's CPS 4.01 beta leaves empty, so set it by hand there
-    "Gps": "1",  # GPS receiver on (APRS position, GPS roaming)
+    "Gps": "1",  # GPS receiver on (APRS position, GPS roaming); radios are read with GPS and APRS off, so nothing transmits on the programming cable: off in an export isn't a preference
+    # as set by hand on all three radios
+    "DSP": "0",
+    "RMV1": "0",
+    "RMV2": "0",
+    "FM_VFO": "0",
+    "AutoBKLightTime": "0",
+    "GroupTalkHold": "1",
+    "ChanNumDisKind": "1",
     # MEM Zone A/B: the zone each side (A main, B sub) was last on, saved by the radio; zone numbers move between builds, so start both on the first zone (ACS - UHF)
     "Work_Zone1": "0",
     "Work_Zone2": "0",
@@ -381,7 +413,7 @@ def recipe(**kwargs):
         repeaterbook_leads=COMMON / "leads.csv",
         repeaterbook_states=["washington", "oregon", "idaho"],
         repeaterbook_name_format="{Callsign} {Nearest City} {Landmark}",
-        # git-ignored Custom CSV exports, used only when no API token is set
+        # git-ignored website Custom CSV exports
         repeaterbook_exports=COMMON / "repeaterbook",
         scanlists_json=COMMON / "scanlists.json",
         exclude=COMMON / "exclude.csv",

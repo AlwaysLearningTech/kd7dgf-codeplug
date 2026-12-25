@@ -10,47 +10,52 @@ You need, once: Python 3, `pip install tox`, and your saved RepeaterBook search 
 tox        # or, with dzcb installed: python3 input/generate_all.py
 ```
 
-Output goes to `OUTPUT/` (git-ignored). Check for problems with `grep -E "WARNING|ERROR" OUTPUT/*/dzcb.*.log`.
+Output goes to `OUTPUT/` (git-ignored). Check for problems with `grep -E "WARNING|ERROR" OUTPUT/*/dzcb.*.log` (the RepeaterBook "for your own use only" warning is normal). The build stops if any channel could transmit outside the amateur bands.
 
-- Don't source `.env.old` (the RepeaterBook API token): the website export is all the build needs.
 - Without the RepeaterBook export the build still works but has no R1–R25 region zones (that's the public GitHub build).
 - A local build includes the DMR/NXDN contact lists. `KD7DGF_DIGITAL_CONTACTS=0 tox` leaves them out.
 
 ## 2. Load a radio
 
-Use the JSON codeplug: it carries channels, zones, scan lists, talkgroups, contacts **and the radio's settings**, so one import does almost everything. The few extra CSVs cover CPS bugs and gaps.
+Each radio has one folder in `OUTPUT/Anytone/anytone_json/`. The JSON carries channels, zones, scan lists, talkgroups, contacts **and the radio's settings**. Its `csv/` subfolder holds only the tables the CPS JSON import gets wrong or can't carry, so import those after it, every time.
+
+| Radio | CPS | 1. Import the JSON | 2. Then import every file in its `csv/`, in this order |
+| --- | --- | --- | --- |
+| 578 | 1.22 | `578_1_22/` | `Zone`, `GPSRoaming`, `DigitalContactList` |
+| 878 | 4.01b | `878_4_01/` | `Zone`, `GPSRoaming`, `AlertTone` |
+| 890 | 1.06c | `890_1_06/` | `DMRZone`, `GPSRoaming`, `AlertTone`, `FM` |
 
 **Every radio, every time**
 
-1. Read the radio in CPS, then save that codeplug (`.LST`) so you can go back.
-2. Import the JSON folder (table below), then that radio's extra CSVs.
-3. Spot-check: R1 Seattle starts with PSRG (WW7PSR 146.960); GPS Roaming radii aren't 0; Alert Tone frequencies aren't 0; Radio ID 1 is your DMR ID.
-4. Write to the radio, then save the new `.LST` and a CSV + JSON export in OneDrive, named with the CPS version and date.
+1. Turn GPS and APRS transmit off on the radio, connect the cable, read it in CPS, and save that codeplug (`.LST`) so you can go back.
+2. Import the JSON, then the CSVs (table above).
+3. Export JSON + CSV to OneDrive, named with the CPS version and date, and check it before writing to the radio:
 
-| Radio | CPS | Import JSON from `OUTPUT/Anytone/anytone_json/` | Then import from `OUTPUT/Anytone/anytone/` |
-| --- | --- | --- | --- |
-| 578 | 1.22 | `578_1_22/` | `578_1_22/DigitalContactList.CSV` (its JSON has no contact table) |
-| 878 | 4.01b | `878_4_01/` | `878_4_00/GPSRoaming.CSV` (the JSON import zeroes some radii). If Alert Tone frequencies show 0 (they did on 2026-12-20), also `AlertTone.CSV` from the `4_01b Initial` export |
-| 890 | 1.06c | `890_1_06/` | `890_1_05/GPSRoaming.CSV` (radii) and `890_1_05/FM.CSV` (station names). If Alert Tone frequencies show 0, also `AlertTone.CSV` from the `1.06 Initial` export |
+   ```bash
+   .tox/py3/bin/python -m dzcb.anytone_json check OUTPUT/Anytone/anytone_json/<radio> "<export folder>"
+   ```
 
-The CSV-only route still works: import all the CSVs in the radio's `anytone/` folder together. It doesn't set the radio's settings.
+   No zone may be listed as having kept old channels. Normal leftovers: `GCall_List`, `Tone5Info` ToneLong, `alert_Information` DigiChan, `Work_Zone2`, and on the 890 `PrivateRxContacts` (CPS drops the first NXDN contact), `PrivateContacts` (your own NXDN talkgroups), `AmChannelList_CH_Scan` and `MainState`.
+4. Write to the radio.
 
-**Once per radio** (the build doesn't set these)
+**878 only:** set SMS Format to **DMR** by hand. Its CPS 4.01 beta exports `Cur_Opt_Ex.json` empty, so the build can't set it.
 
-- Talker Alias **off** and Group Call Hang Time **1000 ms** (PNWDigital).
-- 878 only: SMS Format **DMR**. Its CPS 4.01 beta exports `Cur_Opt_Ex.json` empty, so the build can't set it (the 578 and 890 get it from the build).
-- GPS **on**; GPS (zone) roaming **off** normally, because it disables the sub channel. Put it on a PF key for trips.
+Once per radio, look that Talker Alias is **off** and Group Call Hang Time is **1000 ms** (PNWDigital). The settings carry both.
+
+GPS (zone) roaming stays **off** normally, because it disables the sub channel. Put it on a PF key for trips.
 
 ## 3. Change a radio setting
 
 The JSON settings (Optional Settings, keys, APRS, band plan, …) live in `input/Anytone/settings/`. To change one, change it in CPS **after reading the radio**, write it, export JSON, then refresh and commit:
 
 ```bash
-python -m dzcb.anytone_json settings --keep-shared "<CPS JSON export folder>" input/Anytone/settings
+.tox/py3/bin/python -m dzcb.anytone_json settings --keep-shared "<CPS JSON export folder>" input/Anytone/settings
 ```
 
-- Settings that should match on every radio (TX preamble 300 ms, Last Caller call sign, Digital Monitor double slot, Time Display off, Key Tone and Startup Sound off, SMS Format DMR, GPS on, MEM Zone A/B on the first zone, ACS - UHF) are set by the build from `ANYTONE_OPTIONS` in `input/common/recipe.py`, whatever the exports say. Change them there, not in CPS.
+- Settings that should match on every radio (TX preamble 300 ms, Last Caller call sign, Digital Monitor double slot, Time Display off, Key Tone and Startup Sound off, SMS Format DMR, GPS on, MEM Zone A/B on the first zone, ACS - UHF, and a few display and call-hold options you had set the same by hand) are set by the build from `ANYTONE_OPTIONS` in `input/common/recipe.py`, whatever the exports say. Change them there, not in CPS.
 - The export must come from a radio read. An export from a CPS that never read a radio has every option zero and band plan 0; importing it changes the radio's band plan, and CPS then won't write to the radio. dzcb refuses such an export.
+- GPS and APRS are off in a radio read only to keep the radio from transmitting on the programming cable, so the build ignores that and turns GPS on.
+- Don't refresh from a freshly initialized radio: it has factory settings, including the APRS call sign BG6LKK. Look at the diff before committing.
 - All three radios are on band plan 14. The build never changes the band plan: it comes from these settings, and the build only leaves out channels a radio can't tune.
 - If the export renames the index file, put the old name back (`D878UV/4_01-JSON.LSTJ`, `D890UV/1_06-JSON.LSTJ`).
 - Settings that point at a zone or channel by position (start-up zone, APRS channel) need checking after zones are added or reordered.
@@ -74,7 +79,7 @@ Edit only `input/common/`:
 
 - RepeaterBook data is for your own radios only: never commit, share or publish the exports, `OUTPUT/`, or a codeplug built from them. Data courtesy of [RepeaterBook.com](https://www.repeaterbook.com).
 - Contact lists (RadioID/FCC names) stay local; the public build leaves them out.
-- Never commit `.env` or `.env.old`.
+- Never commit `.env.old`.
 
 ## Pending
 
@@ -83,6 +88,5 @@ Edit only `input/common/`:
 - **WW7MST:** the NW Hospital and Tacoma General repeaters are down; T44MST and the hospital channels wait on the members site.
 - **Idaho** EAS FM stations aren't in `fm_broadcast.csv` yet.
 - **Never import `OptionalSetting.CSV`**: it can corrupt the codeplug, and CPS's own export of it writes 0 for about half the settings. The JSON carries Optional Settings in `option.json` and `Cur_Opt_Ex.json`.
-- **CPS JSON import bugs** (not build problems; the JSON dzcb writes has the right values): GPS roaming radii zeroed (890: all; 878: about half) and alert tone frequencies zeroed (890, 878). That's why the extra CSVs are imported.
-- **878:** the first JSON import (2026-12-20) failed on the band plan; fixed, since its settings now come from the 4.01b radio read. The CSV-only route is untested.
+- **CPS JSON import bugs** (the JSON dzcb writes has the right values): a zone that was longer before keeps its old last channels (42 zones on the 890, 14 on the 878, 2026-12-22); GPS roaming radii and minutes are lost; alert tone frequencies are lost. The CSVs in `csv/` are there for these. GPSRoaming and AlertTone are confirmed fixes. The zone CSV is **not confirmed yet**: run the check in step 3. If zones still show extra channels, delete all zones in CPS before importing.
 - **OpenGD77** columns haven't been checked against a current OpenGD77 CPS export.
