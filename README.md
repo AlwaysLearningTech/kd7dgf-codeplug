@@ -17,13 +17,15 @@ Output goes to `OUTPUT/` (git-ignored). Check for problems with `grep -E "WARNIN
 
 ## 2. Load a radio
 
-Each radio has one folder in `OUTPUT/Anytone/anytone_json/`. The JSON carries channels, zones, scan lists, talkgroups, contacts **and the radio's settings**. Its `csv/` subfolder holds only the tables the CPS JSON import gets wrong or can't carry, so import those after it, every time.
+Each radio has one folder in `OUTPUT/Anytone/anytone_json/`. The JSON carries channels, zones, scan lists, talkgroups, contacts **and the radio's settings**. Its `csv/` subfolder holds only the tables the CPS JSON import gets wrong or can't carry, so import those after it, every time. That makes one JSON import and one CSV import.
 
-| Radio | CPS | 1. Import the JSON | 2. Then import every file in its `csv/`, in this order |
+| Radio | CPS | 1. Import the JSON | 2. Then import the CSVs |
 | --- | --- | --- | --- |
-| 578 | 1.22 | `578_1_22/` | `Zone`, `GPSRoaming`, `DigitalContactList` |
-| 878 | 4.01b | `878_4_01/` | `Zone`, `GPSRoaming`, `AlertTone` |
-| 890 | 1.06c | `890_1_06/` | `DMRZone`, `GPSRoaming`, `AlertTone`, `FM` |
+| 578 | 1.22 | `578_1_22/export.LSTJ` | `578_1_22/csv/578_1_22.LST` |
+| 878 | 4.01b | `878_4_01/4_01-JSON.LSTJ` | `878_4_01/csv/878_4_01.LST` |
+| 890 | 1.06c | `890_1_06/1_06-JSON.LSTJ` | `890_1_06/csv/890_1_06.LST` |
+
+The `.LST` lists only the files in that `csv/` folder. If CPS doesn't accept the short list, pick the files one by one in the import window instead, the zone file first.
 
 **Every radio, every time**
 
