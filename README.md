@@ -10,7 +10,7 @@ You need, once: Python 3, `pip install tox`, and your saved RepeaterBook search 
 tox        # or, with dzcb installed: python3 input/generate_all.py
 ```
 
-Output goes to `OUTPUT/` (git-ignored). Check for problems with `grep -E "WARNING|ERROR" OUTPUT/*/dzcb.*.log` (the RepeaterBook "for your own use only" warning is normal). The build stops if any channel could transmit outside the amateur bands.
+Output goes to `OUTPUT/` (git-ignored). Check for problems with `grep -E "WARNING|ERROR" OUTPUT/*/dzcb.*.log` (the RepeaterBook "for your own use only" warning is normal). A channel that would transmit outside the amateur bands (or outside GMRS, on the GMRS radios) is kept with transmit turned off; one the radio can't tune is left out of that radio's files.
 
 - Without the RepeaterBook export the build still works but has no R1–R25 region zones (that's the public GitHub build).
 - A local build includes the DMR/NXDN contact lists. `KD7DGF_DIGITAL_CONTACTS=0 tox` leaves them out.
@@ -62,7 +62,7 @@ Files are in `OUTPUT/Baofeng/chirp/`:
 
 | File | Radio | Transmits on |
 | --- | --- | --- |
-| `K6.csv` | Baofeng K6 | ham bands |
+| `K6.csv` | Baofeng K6 (supported, not in use now) | ham bands |
 | `UV-5G-Plus-Seattle.csv`, `UV-5G-Plus-Spokane.csv` | Radioddity UV-5G Plus | GMRS |
 | `UV-5G-Seattle.csv`, `UV-5G-Spokane.csv` | Radioddity UV-5G | GMRS |
 | `UV-9G-Kids.csv` | Baofeng UV-9G | GMRS 1–14 |

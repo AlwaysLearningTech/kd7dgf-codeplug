@@ -20,6 +20,8 @@ Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c), BT
 
 ## Rules
 
+- An out-of-service channel never stops the build. If the radio tunes it but may not transmit there, it stays with transmit off (`limit_transmit`, `gmrs_may_transmit`); if the radio can't tune it, that radio's files leave it out. Log a warning for what a source got wrong.
+- The ACAB lists in OneDrive are reference for who uses which frequency, mostly not legal to transmit on. Never add them with transmit on.
 - Open a pull request to upstream dzcb (`mycodeplug/dzcb`) only for a completed feature: working, tested (on the radio or in its CPS where the output is for one), documented, and with nothing left to confirm. Until then it stays on the fork.
 - Verify against the real CPS exports in `~/Library/CloudStorage/OneDrive-Personal/Documents/Radio/Codeplugs/<radio>/` before changing anything format-related; don't guess CPS column names or values.
 - Never commit `.env*` files, tokens, `OUTPUT/`, or anything containing RepeaterBook data. RepeaterBook terms forbid redistribution, and the repo and its releases are public.

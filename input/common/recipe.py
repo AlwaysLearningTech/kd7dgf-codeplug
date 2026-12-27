@@ -10,7 +10,6 @@ import shutil
 from pathlib import Path
 
 import attr
-from dzcb import anytone_json
 from dzcb import appdir
 from dzcb import repeaterbook
 from dzcb.model import Bandwidth, Power
@@ -291,27 +290,8 @@ def short_name(ch):
     return re.sub(r"\s+\d{3}\.\d+$", "", ch.name).replace(" / ", "/")
 
 
-# amateur bands the radios transmit on, MHz
-TRANSMIT_BANDS = ((144, 148), (222, 225), (420, 450))
-
-
-def check_transmit(json_dir):
-    """Stop the build if a channel could transmit outside the amateur bands: GMRS, marine, NIFOG and the like are receive only (PTT Prohibit, "OVIE" in the JSON)."""
-    transmitting = []
-    for ch in anytone_json.read_json_records(Path(json_dir) / anytone_json.CHANNELS_JSON):
-        if int(ch["ID"]) >= anytone_json.VFO_FIRST_ID or ch["OVIE"] == "1":
-            continue
-        shift = {"0": 0, "1": 1, "2": -1}[ch["Dup"]] * float(ch["Offset_Fre"])
-        transmitting.append((ch["Name"], float(ch["RX_Fre"]) + shift))
-    stop_if_outside_bands(json_dir, transmitting)
-
-
-def check_transmit_uvpro(csv_dir):
-    """The same check for the UV-Pro's group files (tx_dis, "receive only")."""
-    for path in sorted(Path(csv_dir).rglob("*.csv")):
-        with path.open(newline="", encoding="utf-8-sig") as f:
-            rows = [r for r in csv.DictReader(f) if r["title"] and r["tx_dis(0=OFF/1=ON)"] != "1"]
-        stop_if_outside_bands(path, [(r["title"], int(r["tx_freq"]) / 1e6) for r in rows])
+# amateur bands, MHz: a channel that would transmit elsewhere is made receive only (the GMRS radios use gmrs_may_transmit instead)
+TRANSMIT_BANDS = ((50, 54), (144, 148), (222, 225), (420, 450))
 
 
 # where a GMRS radio may transmit (47 CFR 95.1763), in kHz: 462.5500-462.7250 simplex, 467.5500-467.7250 into a repeater, and 467.5625-467.7125 at half a watt, narrow
@@ -330,40 +310,11 @@ def gmrs_may_transmit(ch):
     return rx in GMRS_INTERSTITIAL and rx == tx
 
 
-def check_transmit_chirp(path, gmrs=False):
-    """Stop the build if a CHIRP file could transmit outside its service: the amateur bands, or GMRS for a GMRS radio."""
-    transmitting = []
-    with Path(path).open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r["Duplex"] == "off":
-                continue
-            rx, offset = float(r["Frequency"]), float(r["Offset"])
-            tx = offset if r["Duplex"] == "split" else rx + {"": 0, "+": offset, "-": -offset}[r["Duplex"]]
-            transmitting.append((r["Name"], tx))
-            if gmrs and round(tx * 1000, 1) in GMRS_LOW_POWER and (r["Mode"], r["Power"]) != ("NFM", "0.5W"):
-                raise ValueError("{}: {} must be narrow and low power".format(path, r["Name"]))
-    if gmrs:
-        allowed = GMRS_MAIN | GMRS_INTERSTITIAL | GMRS_LOW_POWER | {khz + 5000 for khz in GMRS_MAIN}
-        wrong = ["{} ({:.4f} MHz)".format(name, tx) for name, tx in transmitting if round(tx * 1000, 1) not in allowed]
-        if wrong:
-            raise ValueError("{}: channels can transmit outside GMRS: {}".format(path, ", ".join(wrong)))
-    else:
-        stop_if_outside_bands(path, transmitting)
-
-
-def stop_if_outside_bands(where, transmitting):
-    wrong = [
-        "{} ({:.4f} MHz)".format(name, tx)
-        for name, tx in transmitting
-        if not any(low <= tx <= high for low, high in TRANSMIT_BANDS)
-    ]
-    if wrong:
-        raise ValueError("{}: channels can transmit outside the amateur bands: {}".format(where, ", ".join(wrong)))
-
-
 class Recipe(CodeplugRecipe):
     def build_codeplug(self):
         super().build_codeplug()
+        # GMRS, marine, NIFOG and the like are receive only, whatever a source says
+        self._codeplug = self._codeplug.limit_transmit(TRANSMIT_BANDS)
         # FM (RepeaterBook) and DMR (PNWDigital) channels by location along
         # each highway, after 2m-Call and the pinned leads
         self._codeplug = order_route_zones(self._codeplug)
@@ -390,21 +341,10 @@ class Recipe(CodeplugRecipe):
                     shutil.rmtree(folder)
         super().anytone()
         json_dirs = sorted(p for p in Path(self.output_dir).glob("anytone_json/*") if p.is_dir())
-        for folder in json_dirs:
-            check_transmit(folder)
         # anytone_json_only leaves no CSV codeplug folders behind
         csv_root = Path(self.output_dir) / "anytone"
         if json_dirs and csv_root.is_dir() and not any(p.is_dir() for p in csv_root.iterdir()):
             shutil.rmtree(csv_root)
-
-    def uvpro(self):
-        super().uvpro()
-        check_transmit_uvpro(Path(self.output_dir) / "uvpro")
-
-    def chirp(self):
-        super().chirp()
-        for radio in self.output_chirp:
-            check_transmit_chirp(Path(self.output_dir) / "chirp" / (radio.name + ".csv"), gmrs=radio.may_transmit is gmrs_may_transmit)
 
     def generate(self, output_dir):
         try:

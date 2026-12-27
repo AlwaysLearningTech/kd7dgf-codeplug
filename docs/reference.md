@@ -151,7 +151,7 @@ input/
 
 ## BTECH UV-Pro
 
-Analog only: six groups of 30 channels, names of 10 characters. The build leaves out DMR and 1.25 m channels. A channel that is TX Prohibit in the CSVs gets `tx_dis` on, and the build stops if any other channel could transmit outside 144–148 or 420–450 MHz.
+Analog only: six groups of 30 channels, names of 10 characters. The build leaves out DMR and 1.25 m channels. A channel that is TX Prohibit in the CSVs or would transmit outside the amateur bands gets `tx_dis` on.
 
 - **Names** are the ACS code (`V01PSR`), data code plus kHz (`D03 144900`), or call sign and start of the city. Turn on the name + frequency display (firmware 0.9.3 and later).
 - **APRS is slot 30 of every group.** HTCommander needs a channel named exactly `APRS`, and only sees it if it's in the group in use. It's out of scans and has busy channel lockout on.
@@ -178,7 +178,7 @@ HTCommander's guide says to restore a backup only to the same firmware version, 
 
 ## CHIRP radios
 
-**K6** memories follow the ACS codes, as you had them:
+**K6** (still supported, though not in use now): memories follow the ACS codes.
 
 | Memories | Contents |
 | --- | --- |
@@ -195,7 +195,7 @@ HTCommander's guide says to restore a backup only to the same firmware version, 
 
 Only the ACS VHF, UHF and 1.25 m memories are scanned.
 
-**GMRS radios**: 1–14 are the FRS/GMRS simplex channels (8–14 narrow, half a watt). Repeaters start at 15: ACS repeaters first in the Seattle files, nearest first in the Spokane files. GMRS 15–22 simplex and NOAA come last. The build stops if a file could transmit anywhere but GMRS.
+**GMRS radios**: 1–14 are the FRS/GMRS simplex channels (8–14 narrow, half a watt). Repeaters start at 15: ACS repeaters first in the Seattle files, nearest first in the Spokane files. GMRS 15–22 simplex and NOAA come last. Transmit is off on everything that isn't GMRS.
 
 - RepeaterBook's GMRS export has no coordinates, so repeaters are ordered by their city's position (`input/Baofeng/wa_places.csv`, from the Census Bureau and USGS).
 - Repeaters with the same frequency and tones share one memory, named for the nearest.
