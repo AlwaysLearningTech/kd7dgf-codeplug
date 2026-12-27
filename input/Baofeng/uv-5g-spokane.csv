@@ -1,0 +1,6 @@
+Location,Zone,Channels,Skip
+1,RX GMRS/FRS/MURS,"(GMRS-0[1-7]|FRS-(0[89]|1))",
+15,GMRS Spokane,,
+,ACS - GMRS,,
+109,RX GMRS/FRS/MURS,GMRS-(1|2),
+117,NOAA Wx,,Yes

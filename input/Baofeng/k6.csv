@@ -1,0 +1,19 @@
+Location,Zone,Channels,Skip
+1,R1 Seattle,,Yes
+51,R2 Eastside,(?!2m-Call),Yes
+100,ACS - VHF,V(?P<n>\d\d),
+200,ACS - UHF,U(?P<n>\d\d)(?!N),
+300,ACS - 1.25m,T(?P<n>\d\d),
+400,RX GMRS/FRS/MURS,(GMRS-(?=0[1-7]|1|2)|FRS-(?=0[89]|1))(?P<n>\d\d),Yes
+430,ACS - GMRS,,Yes
+500,ACS - Data,D(?P<n>\d\d),Yes
+600,Ham Simplex,,Yes
+640,WW7MST,,Yes
+650,Beachnet,,Yes
+700,RX Business,,Yes
+750,RX NIFOG/MutAid,,Yes
+800,RX NPS Rainier,,Yes
+810,RX Marine,,Yes
+820,RX GMRS/FRS/MURS,MURS,Yes
+830,Airband,,Yes
+990,NOAA Wx,,Yes

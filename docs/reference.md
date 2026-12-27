@@ -58,7 +58,7 @@ That keeps only the settings: the tables the build generates (channels except th
 | Ham Simplex, NOAA Wx, Beachnet | `k7abd/` |
 | RX NIFOG/MutAid, RX NPS Rainier, RX GMRS/FRS/MURS, RX Business, RX Marine, ACS - GMRS | receive only (TX Prohibit On) |
 
-GMRS/FRS channels are receive only: these radios are not Part 95 certified.
+GMRS/FRS channels are receive only on the ham radios: they are not Part 95 certified. The [GMRS radios](#chirp-radios) transmit on them.
 
 Each region starts with two lead repeaters, the ones most likely to have someone listening, for example in the middle of the night:
 
@@ -175,3 +175,28 @@ HTCommander's guide says to restore a backup only to the same firmware version, 
 - Path `WIDE1-1,WIDE2-1` (choose Customize).
 - Its own SSID: the 878 is KD7DGF-7, and two radios beaconing under one SSID make one jumping track.
 - Smart beaconing on; **Max Interval** (General Settings > Digital Mode, 0.9.2 and later) sets the longest time between beacons.
+
+## CHIRP radios
+
+**K6** memories follow the ACS codes, as you had them:
+
+| Memories | Contents |
+| --- | --- |
+| 1–99 | R1 Seattle, then R2 Eastside from 51 (local builds only) |
+| 100 + n | ACS VHF (`V24` is 124) |
+| 200 + n | ACS UHF (`U24` is 224); the narrow versions of U03 and U05 are left out |
+| 300 + n | ACS 1.25 m |
+| 400 + n | GMRS/FRS channel n, receive only; ACS GMRS repeaters from 430 |
+| 500 + n | ACS data |
+| 600–699 | Ham simplex, WW7MST (640), Beachnet (650) |
+| 700–829 | Receive only: business, NIFOG (750), Rainier (800), marine (810), MURS (820) |
+| 830–989 | Airband, AM, receive only |
+| 990–996 | NOAA |
+
+Only the ACS VHF, UHF and 1.25 m memories are scanned.
+
+**GMRS radios**: 1–14 are the FRS/GMRS simplex channels (8–14 narrow, half a watt). Repeaters start at 15: ACS repeaters first in the Seattle files, nearest first in the Spokane files. GMRS 15–22 simplex and NOAA come last. The build stops if a file could transmit anywhere but GMRS.
+
+- RepeaterBook's GMRS export has no coordinates, so repeaters are ordered by their city's position (`input/Baofeng/wa_places.csv`, from the Census Bureau and USGS).
+- Repeaters with the same frequency and tones share one memory, named for the nearest.
+- Names are the city, or the site where a city has several. The call sign is in the CSV's Comment column.

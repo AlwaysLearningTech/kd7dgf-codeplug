@@ -1,6 +1,6 @@
 # kd7dgf-codeplug
 
-Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c), BTECH UV-Pro and OpenGD77, built by dzcb from the fork at `../dzcb` (branch `kd7dgf/0.4.1`, tag pinned in `tox.ini`).
+Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c), BTECH UV-Pro, Baofeng/Radioddity (CHIRP) and OpenGD77, built by dzcb from the fork at `../dzcb` (branch `kd7dgf/0.4.1`, tag pinned in `tox.ini`).
 
 ## Commands
 
@@ -11,7 +11,7 @@ Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c), BT
 
 ## Layout
 
-- `input/common/` is the only place to edit channel data; every `input/*/generate.py` reads it. `input/UV-Pro/groups.csv` only picks zones and channels for the UV-Pro's six groups of 30; never put channel data there.
+- `input/common/` is the only place to edit channel data; every `input/*/generate.py` reads it. `input/UV-Pro/groups.csv` only picks zones and channels for the UV-Pro's six groups of 30; never put channel data there. `input/Baofeng/*.csv` do the same for the CHIRP radios. The GMRS radios (UV-5G Plus, UV-5G, UV-9G) may transmit on GMRS and nothing else; `gmrs_may_transmit` in `recipe.py` decides that, so the shared GMRS rows stay TX Prohibit On for the ham radios.
 - `input/common/recipe.py` holds the shared `CodeplugRecipe` settings. At build time it clears `OUTPUT/*/cache`, inserts `2m-Call 146.520` (defined in `Analog__Ham_Simplex_Channels.csv`) as the first channel of each highway FM zone in `routes.csv` and the last channel of each region zone in `prox.csv` (no other zones, never zones from the K7ABD inputs), and purges RepeaterBook data when the build ends. Never add that channel to other CSVs.
 - `.github/workflows/codeplugs.yml`: `build` (public, no RepeaterBook data, no contact lists), `upload` (release ZIP of the public build).
 - `k7abd/Analog__*.csv`, `Digital-Others__*.csv` and `Talkgroups__*.csv` are hand-maintained. PNWDigital and SeattleDMR zones come from the network feeds, so change those with `exclude.csv` / `order.csv` / `replacements.csv`, never by copying feed rows in.
@@ -20,6 +20,7 @@ Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c), BT
 
 ## Rules
 
+- Open a pull request to upstream dzcb (`mycodeplug/dzcb`) only for a completed feature: working, tested (on the radio or in its CPS where the output is for one), documented, and with nothing left to confirm. Until then it stays on the fork.
 - Verify against the real CPS exports in `~/Library/CloudStorage/OneDrive-Personal/Documents/Radio/Codeplugs/<radio>/` before changing anything format-related; don't guess CPS column names or values.
 - Never commit `.env*` files, tokens, `OUTPUT/`, or anything containing RepeaterBook data. RepeaterBook terms forbid redistribution, and the repo and its releases are public.
 - Builds must purge the intermediate files with RepeaterBook data when they finish (`purge_repeaterbook_data` in `input/common/recipe.py`); don't add caching or copies that outlive the build.
@@ -28,7 +29,7 @@ Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c), BT
 - Radios are read with GPS and APRS off, so nothing transmits on the programming cable. GPS or APRS off in an export is not a preference: keep `Gps` on in `ANYTONE_OPTIONS` and keep the APRS settings in the repo.
 - Never write, ship or import `OptionalSetting.CSV`.
 - Never copy a whole CPS export into the repo: its channels hold RepeaterBook data and its contact lists hold RadioID names.
-- RepeaterBook website exports (Custom CSV in the git-ignored `input/common/repeaterbook/`) are local only: never commit them, force-add them, put them in a GitHub secret or CI, and keep sample rows in tests made up.
+- RepeaterBook website exports (Custom CSV, and CHIRP for GMRS, in the git-ignored `input/common/repeaterbook/`) are local only: never commit them, force-add them, put them in a GitHub secret or CI, and keep sample rows in tests made up.
 - The build makes no RepeaterBook API requests, and dzcb has them turned off. Don't turn them on, scrape the site, or publish, share or upload RepeaterBook data or codeplugs built from it (encrypted or not). Credit "Data courtesy of RepeaterBook.com".
 - Don't invent talkgroups, timeslots or color codes for a repeater. Use the feed, RepeaterBook, or the trustee, and mark anything unconfirmed in the row's `Comment` column and the README's Pending list.
 - When a feed changes (new PNWDigital ZIP), check `order.csv` and `exclude.csv` patterns still match zone names: they are anchored, case-insensitive regexes (`re.match`).

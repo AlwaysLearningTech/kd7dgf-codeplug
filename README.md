@@ -1,10 +1,10 @@
 # kd7dgf-codeplug
 
-Codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, the BTECH UV-Pro (analog channels only) and OpenGD77, built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) pinned in `tox.ini`. What's in the codeplug and why: [docs/reference.md](docs/reference.md).
+Codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, the BTECH UV-Pro, the Baofeng K6 and GMRS handhelds (through CHIRP) and OpenGD77, built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) pinned in `tox.ini`. What's in the codeplug and why: [docs/reference.md](docs/reference.md).
 
 ## 1. Build
 
-You need, once: Python 3, `pip install tox`, and your saved RepeaterBook search (WA/OR/ID, open, on-air) exported as **Custom CSV** into `input/common/repeaterbook/` (any file name, e.g. `PNW-all.csv`; git-ignored). Re-export it now and then to refresh the region zones. Which columns to include: [reference](docs/reference.md#making-the-exports).
+You need, once: Python 3, `pip install tox`, and your saved RepeaterBook search (WA/OR/ID, open, on-air) exported as **Custom CSV** into `input/common/repeaterbook/` (any file name, e.g. `PNW-all.csv`; git-ignored). For the GMRS radios, put RepeaterBook's GMRS export for Washington (CHIRP format) in the same folder. Re-export now and then to refresh. Which columns to include: [reference](docs/reference.md#making-the-exports).
 
 ```bash
 tox        # or, with dzcb installed: python3 input/generate_all.py
@@ -56,6 +56,23 @@ Files are in `OUTPUT/UV-Pro/uvpro/`, one per channel group (30 channels, APRS al
 
 Settings and firmware: [reference](docs/reference.md#btech-uv-pro).
 
+### Baofeng and Radioddity (CHIRP)
+
+Files are in `OUTPUT/Baofeng/chirp/`:
+
+| File | Radio | Transmits on |
+| --- | --- | --- |
+| `K6.csv` | Baofeng K6 | ham bands |
+| `UV-5G-Plus-Seattle.csv`, `UV-5G-Plus-Spokane.csv` | Radioddity UV-5G Plus | GMRS |
+| `UV-5G-Seattle.csv`, `UV-5G-Spokane.csv` | Radioddity UV-5G | GMRS |
+| `UV-9G-Kids.csv` | Baofeng UV-9G | GMRS 1–14 |
+
+1. In CHIRP, download from the radio and save the image, so you can go back.
+2. Select all memories and delete them. An import only replaces the memories it fills, so old channels stay otherwise.
+3. **File > Import** the CSV, then upload.
+
+Never import RepeaterBook's GMRS file straight into CHIRP: it leaves `Duplex` blank, so the radio would transmit on the repeater's output. The build corrects that.
+
 ## 3. Change a radio setting
 
 The JSON settings (Optional Settings, keys, APRS, band plan, …) live in `input/Anytone/settings/`. To change one, change it in CPS **after reading the radio**, write it, export JSON, then refresh and commit:
@@ -86,6 +103,7 @@ Edit only `input/common/`:
 | Zone order | `order.csv` (ACS zones first, then the regions; GPS roaming points are numbered from the final order at build time) |
 | Zone default channel, APRS channel options, DMR friends | `recipe.py` (`ZONE_DEFAULTS`, `APRS_OVERRIDES`, `FRIENDS`) |
 | UV-Pro groups (which zones, which slot, scanned or not) | `../UV-Pro/groups.csv` |
+| CHIRP radios (which zones, which memories, scanned or not) | `../Baofeng/<radio>.csv` |
 | FM broadcast and airband memories | `fm_broadcast.csv`, `am_airband.csv` |
 
 ## Rules
@@ -103,4 +121,7 @@ Edit only `input/common/`:
 - **Never import `OptionalSetting.CSV`**: it can corrupt the codeplug, and CPS's own export of it writes 0 for about half the settings. The JSON carries Optional Settings in `option.json` and `Cur_Opt_Ex.json`.
 - **CPS JSON import bugs** (the JSON dzcb writes has the right values): a zone that was longer before keeps its old last channels (42 zones on the 890, 14 on the 878, 2026-12-22); GPS roaming radii and minutes are lost; alert tone frequencies are lost. The CSVs in `csv/` are there for these. GPSRoaming and AlertTone are confirmed fixes. The zone CSV is **not confirmed yet**: run the check in step 3. If zones still show extra channels, delete all zones in CPS before importing.
 - **UV-Pro**: the CSVs haven't been imported into the radio yet. To confirm: the DCS form (`172N`), 10-character names, blank slots, and AM channels.
+- **CHIRP radios**: the CSVs load without errors in CHIRP's drivers for these radios, but haven't been uploaded to one.
+- **Backlog: more GMRS sources.** A myGMRS export (it covers Oregon and Idaho too).
+- **Backlog: RepeaterBook API and GPX.** The [API](https://www.repeaterbook.com/wiki/doku.php?id=api) has GMRS (`stype=gmrs`) but needs an approved token first, and responses can't be kept beyond the immediate job without written approval. [GPX](https://www.repeaterbook.com/wiki/doku.php?id=gpx) gives waypoints, which would supply the coordinates the GMRS export lacks; check an exported file for its fields.
 - **OpenGD77** columns haven't been checked against a current OpenGD77 CPS export.

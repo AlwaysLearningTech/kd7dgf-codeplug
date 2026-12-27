@@ -5,6 +5,7 @@ Makes the national 2 m calling channel the first channel of each highway (RT-) z
 """
 import csv
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -12,6 +13,7 @@ import attr
 from dzcb import anytone_json
 from dzcb import appdir
 from dzcb import repeaterbook
+from dzcb.model import Bandwidth, Power
 from dzcb.recipe import CodeplugRecipe
 
 COMMON = Path(__file__).parent
@@ -275,6 +277,20 @@ def order_route_zones(codeplug, positions=None, zones=None):
     return attr.evolve(codeplug, zones=new_zones, scanlists=new_scanlists)
 
 
+def short_name(ch):
+    """The part of a channel's name to keep on a radio with short names: the ACS code, a data code with its frequency in kHz, or the name without its frequency."""
+    acs = re.match(r"([VUT]\d\d\w+|H\d\w+)-", ch.name)
+    if acs:
+        return acs.group(1)
+    data = re.match(r"(D\d\d)-", ch.name)
+    if data:
+        return "{} {:.0f}".format(data.group(1), ch.frequency * 1000)
+    for prefix in ("BizC ", "Mt Rain "):
+        if ch.name.startswith(prefix):
+            return ch.name[len(prefix):]
+    return re.sub(r"\s+\d{3}\.\d+$", "", ch.name).replace(" / ", "/")
+
+
 # amateur bands the radios transmit on, MHz
 TRANSMIT_BANDS = ((144, 148), (222, 225), (420, 450))
 
@@ -296,6 +312,43 @@ def check_transmit_uvpro(csv_dir):
         with path.open(newline="", encoding="utf-8-sig") as f:
             rows = [r for r in csv.DictReader(f) if r["title"] and r["tx_dis(0=OFF/1=ON)"] != "1"]
         stop_if_outside_bands(path, [(r["title"], int(r["tx_freq"]) / 1e6) for r in rows])
+
+
+# where a GMRS radio may transmit (47 CFR 95.1763), in kHz: 462.5500-462.7250 simplex, 467.5500-467.7250 into a repeater, and 467.5625-467.7125 at half a watt, narrow
+GMRS_MAIN = {462550 + 25 * n for n in range(8)}
+GMRS_INTERSTITIAL = {462562.5 + 25 * n for n in range(7)}
+GMRS_LOW_POWER = {khz + 5000 for khz in GMRS_INTERSTITIAL}
+
+
+def gmrs_may_transmit(ch):
+    """For the GMRS radios: transmit on GMRS channels, which the shared data marks receive only for the ham radios, and nowhere else."""
+    rx, tx = round(ch.frequency * 1000, 1), round(ch.transmit_frequency * 1000, 1)
+    if rx in GMRS_LOW_POWER:
+        return rx == tx and ch.bandwidth is Bandwidth._125 and ch.power is Power.LOW
+    if rx in GMRS_MAIN:
+        return tx in (rx, rx + 5000)
+    return rx in GMRS_INTERSTITIAL and rx == tx
+
+
+def check_transmit_chirp(path, gmrs=False):
+    """Stop the build if a CHIRP file could transmit outside its service: the amateur bands, or GMRS for a GMRS radio."""
+    transmitting = []
+    with Path(path).open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["Duplex"] == "off":
+                continue
+            rx, offset = float(r["Frequency"]), float(r["Offset"])
+            tx = offset if r["Duplex"] == "split" else rx + {"": 0, "+": offset, "-": -offset}[r["Duplex"]]
+            transmitting.append((r["Name"], tx))
+            if gmrs and round(tx * 1000, 1) in GMRS_LOW_POWER and (r["Mode"], r["Power"]) != ("NFM", "0.5W"):
+                raise ValueError("{}: {} must be narrow and low power".format(path, r["Name"]))
+    if gmrs:
+        allowed = GMRS_MAIN | GMRS_INTERSTITIAL | GMRS_LOW_POWER | {khz + 5000 for khz in GMRS_MAIN}
+        wrong = ["{} ({:.4f} MHz)".format(name, tx) for name, tx in transmitting if round(tx * 1000, 1) not in allowed]
+        if wrong:
+            raise ValueError("{}: channels can transmit outside GMRS: {}".format(path, ", ".join(wrong)))
+    else:
+        stop_if_outside_bands(path, transmitting)
 
 
 def stop_if_outside_bands(where, transmitting):
@@ -347,6 +400,11 @@ class Recipe(CodeplugRecipe):
     def uvpro(self):
         super().uvpro()
         check_transmit_uvpro(Path(self.output_dir) / "uvpro")
+
+    def chirp(self):
+        super().chirp()
+        for radio in self.output_chirp:
+            check_transmit_chirp(Path(self.output_dir) / "chirp" / (radio.name + ".csv"), gmrs=radio.may_transmit is gmrs_may_transmit)
 
     def generate(self, output_dir):
         try:
@@ -415,7 +473,7 @@ ANYTONE_OPTIONS = {
 FRIENDS = ("KM7ADN",)
 
 
-def recipe(**kwargs):
+def recipe(cls=Recipe, **kwargs):
     """CodeplugRecipe with the inputs both builds share."""
     shared = dict(
         source_pnwdigital=True,
@@ -452,4 +510,4 @@ def recipe(**kwargs):
         digital_contacts_friends=FRIENDS,
     )
     shared.update(kwargs)
-    return Recipe(**shared)
+    return cls(**shared)
