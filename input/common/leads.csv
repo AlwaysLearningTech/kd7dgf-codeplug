@@ -1,5 +1,11 @@
 Zone Name,Callsign,Frequency,Input Frequency,PL Tone,TSQ Tone,City,Landmark,Note
 R1 Seattle,WW7PSR,146.960,,,,,,PSRG; one of the busiest repeaters in the region
+R2 Eastside,WW7PSR,146.960,,,,,,PSRG; one of the busiest repeaters in the region
+R3 South King,WW7PSR,146.960,,,,,,PSRG; one of the busiest repeaters in the region
+R4 Tacoma,WW7PSR,146.960,,,,,,PSRG; one of the busiest repeaters in the region
+R5 Everett,WW7PSR,146.960,,,,,,PSRG; one of the busiest repeaters in the region
+R6 North Sound,WW7PSR,146.960,,,,,,PSRG; one of the busiest repeaters in the region
+R7 Kitsap/OlyPen,WW7PSR,146.960,,,,,,PSRG; one of the busiest repeaters in the region
 R12 Wenatchee,WR7ADX,146.900,,,,,,Mission Ridge; reaches Richland (~100 mi); Chelan link coming
 RT-I82-W2E,WR7ADX,146.900,,,,,,Mission Ridge; reaches Richland (~100 mi)
 RT-I90-W2E,WR7ADX,146.900,,,,,,Mission Ridge
