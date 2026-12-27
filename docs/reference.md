@@ -148,3 +148,30 @@ input/
 - Keep channel names to 16 characters or fewer; zone names must be unique across files. One zone per file, unless a single file holds every channel of the zones it uses.
 - Save CSVs as UTF-8 without a BOM.
 - File formats: [dzcb README](https://github.com/mycodeplug/dzcb#dzcb).
+
+## BTECH UV-Pro
+
+Analog only: six groups of 30 channels, names of 10 characters. The build leaves out DMR and 1.25 m channels. A channel that is TX Prohibit in the CSVs gets `tx_dis` on, and the build stops if any other channel could transmit outside 144–148 or 420–450 MHz.
+
+- **Names** are the ACS code (`V01PSR`), data code plus kHz (`D03 144900`), or call sign and start of the city. Turn on the name + frequency display (firmware 0.9.3 and later).
+- **APRS is slot 30 of every group.** HTCommander needs a channel named exactly `APRS`, and only sees it if it's in the group in use. It's out of scans and has busy channel lockout on.
+- **ACS DATA** isn't scanned.
+- **Zones too long for a group** are split: `R1-Seattle.csv`, `R1-Seattle-2.csv`.
+- **Airband** files are AM and receive only. NOAA isn't a group: the radio has its own weather channels and alert.
+
+### Firmware
+
+From BTECH's [changelog](https://baofengtech.com/uv-pro-firmware-changelog/): 0.9.6-2 fixes channel sync from phone to radio and NOAA channels turning up in every scan, and adds linked group scanning. So update before importing. Back up the groups, update in the BTECH app (get the newest app first), do a factory reset, then import. If the screen stays off after flashing: power off, hold the green OK key and power on.
+
+HTCommander's guide says to restore a backup only to the same firmware version, so after an update use the CSVs and keep the backup as a record of the settings.
+
+### Scanning
+
+**Radio Settings > Scan List**: check the groups to scan, for example ACS RPT and KC VHF. `00.CURRENT` adds whichever group is in use; clear it to keep group 6 out.
+
+### APRS
+
+- Signaling format **APRS**, digital channel **APRS** (slot 30), digital mute on.
+- Path `WIDE1-1,WIDE2-1` (choose Customize).
+- Its own SSID: the 878 is KD7DGF-7, and two radios beaconing under one SSID make one jumping track.
+- Smart beaconing on; **Max Interval** (General Settings > Digital Mode, 0.9.2 and later) sets the longest time between beacons.

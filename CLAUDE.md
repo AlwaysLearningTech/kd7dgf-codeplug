@@ -1,6 +1,6 @@
 # kd7dgf-codeplug
 
-Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c) and OpenGD77, built by dzcb from the fork at `../dzcb` (branch `kd7dgf/0.4.1`, tag pinned in `tox.ini`).
+Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c), BTECH UV-Pro and OpenGD77, built by dzcb from the fork at `../dzcb` (branch `kd7dgf/0.4.1`, tag pinned in `tox.ini`).
 
 ## Commands
 
@@ -11,7 +11,7 @@ Codeplug inputs for Anytone 578 (CPS 1.22), 878 (CPS 4.01b), 890 (CPS 1.06c) and
 
 ## Layout
 
-- `input/common/` is the only place to edit channel data; both `input/*/generate.py` read it.
+- `input/common/` is the only place to edit channel data; every `input/*/generate.py` reads it. `input/UV-Pro/groups.csv` only picks zones and channels for the UV-Pro's six groups of 30; never put channel data there.
 - `input/common/recipe.py` holds the shared `CodeplugRecipe` settings. At build time it clears `OUTPUT/*/cache`, inserts `2m-Call 146.520` (defined in `Analog__Ham_Simplex_Channels.csv`) as the first channel of each highway FM zone in `routes.csv` and the last channel of each region zone in `prox.csv` (no other zones, never zones from the K7ABD inputs), and purges RepeaterBook data when the build ends. Never add that channel to other CSVs.
 - `.github/workflows/codeplugs.yml`: `build` (public, no RepeaterBook data, no contact lists), `upload` (release ZIP of the public build).
 - `k7abd/Analog__*.csv`, `Digital-Others__*.csv` and `Talkgroups__*.csv` are hand-maintained. PNWDigital and SeattleDMR zones come from the network feeds, so change those with `exclude.csv` / `order.csv` / `replacements.csv`, never by copying feed rows in.

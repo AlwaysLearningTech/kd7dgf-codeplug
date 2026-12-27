@@ -281,16 +281,31 @@ TRANSMIT_BANDS = ((144, 148), (222, 225), (420, 450))
 
 def check_transmit(json_dir):
     """Stop the build if a channel could transmit outside the amateur bands: GMRS, marine, NIFOG and the like are receive only (PTT Prohibit, "OVIE" in the JSON)."""
-    wrong = []
+    transmitting = []
     for ch in anytone_json.read_json_records(Path(json_dir) / anytone_json.CHANNELS_JSON):
         if int(ch["ID"]) >= anytone_json.VFO_FIRST_ID or ch["OVIE"] == "1":
             continue
         shift = {"0": 0, "1": 1, "2": -1}[ch["Dup"]] * float(ch["Offset_Fre"])
-        tx = float(ch["RX_Fre"]) + shift
-        if not any(low <= tx <= high for low, high in TRANSMIT_BANDS):
-            wrong.append("{} ({:.4f} MHz)".format(ch["Name"], tx))
+        transmitting.append((ch["Name"], float(ch["RX_Fre"]) + shift))
+    stop_if_outside_bands(json_dir, transmitting)
+
+
+def check_transmit_uvpro(csv_dir):
+    """The same check for the UV-Pro's group files (tx_dis, "receive only")."""
+    for path in sorted(Path(csv_dir).rglob("*.csv")):
+        with path.open(newline="", encoding="utf-8-sig") as f:
+            rows = [r for r in csv.DictReader(f) if r["title"] and r["tx_dis(0=OFF/1=ON)"] != "1"]
+        stop_if_outside_bands(path, [(r["title"], int(r["tx_freq"]) / 1e6) for r in rows])
+
+
+def stop_if_outside_bands(where, transmitting):
+    wrong = [
+        "{} ({:.4f} MHz)".format(name, tx)
+        for name, tx in transmitting
+        if not any(low <= tx <= high for low, high in TRANSMIT_BANDS)
+    ]
     if wrong:
-        raise ValueError("{}: channels can transmit outside the amateur bands: {}".format(json_dir, ", ".join(wrong)))
+        raise ValueError("{}: channels can transmit outside the amateur bands: {}".format(where, ", ".join(wrong)))
 
 
 class Recipe(CodeplugRecipe):
@@ -328,6 +343,10 @@ class Recipe(CodeplugRecipe):
         csv_root = Path(self.output_dir) / "anytone"
         if json_dirs and csv_root.is_dir() and not any(p.is_dir() for p in csv_root.iterdir()):
             shutil.rmtree(csv_root)
+
+    def uvpro(self):
+        super().uvpro()
+        check_transmit_uvpro(Path(self.output_dir) / "uvpro")
 
     def generate(self, output_dir):
         try:

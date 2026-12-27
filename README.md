@@ -1,6 +1,6 @@
 # kd7dgf-codeplug
 
-Codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV (plus OpenGD77), built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) pinned in `tox.ini`. What's in the codeplug and why: [docs/reference.md](docs/reference.md).
+Codeplugs for the Anytone AT-D578UV III Plus, AT-D878UVII Plus and AT-D890UV, the BTECH UV-Pro (analog channels only) and OpenGD77, built with a fork of [dzcb](https://github.com/AlwaysLearningTech/dzcb) pinned in `tox.ini`. What's in the codeplug and why: [docs/reference.md](docs/reference.md).
 
 ## 1. Build
 
@@ -46,6 +46,16 @@ Once per radio, look that Talker Alias is **off** and Group Call Hang Time is **
 
 GPS (zone) roaming stays **off** normally, because it disables the sub channel. Put it on a PF key for trips.
 
+### BTECH UV-Pro
+
+Files are in `OUTPUT/UV-Pro/uvpro/`, one per channel group (30 channels, APRS always in slot 30). `1-ACS-RPT` to `5-ACS-DATA` go in groups 1–5. Group 6 is for one file from `swap/`: a region, a highway, airband or a receive-only list.
+
+1. Back up first: in HTCommander, **Help > Radio Backup**; or share the channel groups from the BTECH UV Programmer app.
+2. Import each CSV into its group with the BTECH app and name the group. HTCommander opens the same files, and you drag the channels into the radio.
+3. Check `V71SLY` after the import: it's the only channel in groups 1–5 with a DCS tone (172). HTCommander ignores the tone as written (`172N`), so set it by hand there.
+
+Settings and firmware: [reference](docs/reference.md#btech-uv-pro).
+
 ## 3. Change a radio setting
 
 The JSON settings (Optional Settings, keys, APRS, band plan, …) live in `input/Anytone/settings/`. To change one, change it in CPS **after reading the radio**, write it, export JSON, then refresh and commit:
@@ -75,6 +85,7 @@ Edit only `input/common/`:
 | PNWDigital / SeattleDMR feed zones | `exclude.csv`, `order.csv`, `replacements.csv` (never copy feed rows in) |
 | Zone order | `order.csv` (ACS zones first, then the regions; GPS roaming points are numbered from the final order at build time) |
 | Zone default channel, APRS channel options, DMR friends | `recipe.py` (`ZONE_DEFAULTS`, `APRS_OVERRIDES`, `FRIENDS`) |
+| UV-Pro groups (which zones, which slot, scanned or not) | `../UV-Pro/groups.csv` |
 | FM broadcast and airband memories | `fm_broadcast.csv`, `am_airband.csv` |
 
 ## Rules
@@ -91,4 +102,5 @@ Edit only `input/common/`:
 - **Idaho** EAS FM stations aren't in `fm_broadcast.csv` yet.
 - **Never import `OptionalSetting.CSV`**: it can corrupt the codeplug, and CPS's own export of it writes 0 for about half the settings. The JSON carries Optional Settings in `option.json` and `Cur_Opt_Ex.json`.
 - **CPS JSON import bugs** (the JSON dzcb writes has the right values): a zone that was longer before keeps its old last channels (42 zones on the 890, 14 on the 878, 2026-12-22); GPS roaming radii and minutes are lost; alert tone frequencies are lost. The CSVs in `csv/` are there for these. GPSRoaming and AlertTone are confirmed fixes. The zone CSV is **not confirmed yet**: run the check in step 3. If zones still show extra channels, delete all zones in CPS before importing.
+- **UV-Pro**: the CSVs haven't been imported into the radio yet. To confirm: the DCS form (`172N`), 10-character names, blank slots, and AM channels.
 - **OpenGD77** columns haven't been checked against a current OpenGD77 CPS export.
