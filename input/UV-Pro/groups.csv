@@ -1,15 +1,13 @@
-Slot,Group,Zone,Channels,Scan
-1,ACS RPT,ACS - VHF,V0,
-1,ACS RPT,ACS - UHF,U(0|1),
-2,ACS SMPLX,ACS - VHF,V(2|30),
-2,ACS SMPLX,ACS - UHF,U(2|3),
-3,KC VHF,ACS - VHF,V(4|5|6|7|8[1-5]),
-4,KC UHF,ACS - UHF,U(4|5|6|7|87|88|89|90),
-5,ACS DATA,ACS - Data,D(0|1|2|30),No
-,,R\d+ .*,(?!2m-Call),
-,,RT-.*,,
-,,Ham Simplex,,
-,,Beachnet,,
-,,WW7MST,,
-,,ACS - GMRS,,
-,,RX .*,,
+Slot,Group,Zone,Channels,Scan,End
+1,ACS RPT,ACS - VHF,V0,,
+1,ACS RPT,ACS - UHF,U(0|1),,
+2,ACS SMPLX,ACS - VHF,V(2|30),,
+2,ACS SMPLX,ACS - UHF,U(2|3),,
+5,ACS DATA,ACS - Data,D(0|1|2|30),No,
+,,R\d+ .*,,,146.52
+,,RT-.*,,,146.52
+,,Ham Simplex,,,
+,,Beachnet,,,
+,,WW7MST,,,
+,,ACS - GMRS,,,
+,,RX .*,,,

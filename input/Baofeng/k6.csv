@@ -10,6 +10,8 @@ Location,Zone,Channels,Skip
 600,Ham Simplex,,Yes
 640,WW7MST,,Yes
 650,Beachnet,,Yes
+670,RX WA Ferries,,Yes
+680,RX WA Amtrak,,Yes
 700,RX Business,,Yes
 750,RX NIFOG/MutAid,,Yes
 800,RX NPS Rainier,,Yes

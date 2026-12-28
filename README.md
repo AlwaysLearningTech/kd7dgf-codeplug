@@ -48,11 +48,11 @@ GPS (zone) roaming stays **off** normally, because it disables the sub channel. 
 
 ### BTECH UV-Pro
 
-Files are in `OUTPUT/UV-Pro/uvpro/`, one per channel group (30 channels, APRS always in slot 30). `1-ACS-RPT` to `5-ACS-DATA` go in groups 1–5. Group 6 is for one file from `swap/`: a region, a highway, airband or a receive-only list.
+Files are in `OUTPUT/UV-Pro/uvpro/`, one per channel group (30 channels, APRS always in slot 30). `1-ACS-RPT`, `2-ACS-SMPLX` and `5-ACS-DATA` go in groups 1, 2 and 5. Groups 3, 4 and 6 are for files from `swap/`: a region, a highway, airband or a receive-only list such as ferries or Amtrak.
 
 1. Back up first: in HTCommander, **Help > Radio Backup**; or share the channel groups from the BTECH UV Programmer app.
 2. Import each CSV into its group with the BTECH app and name the group. HTCommander opens the same files, and you drag the channels into the radio.
-3. Check `V71SLY` after the import: it's the only channel in groups 1–5 with a DCS tone (172). HTCommander ignores the tone as written (`172N`), so set it by hand there.
+3. After importing a region with a DCS repeater (for example `WA7FW Fed3` in R3 South King), check that the tone arrived. HTCommander ignores a DCS tone as written (`172N`), so set it by hand there. Groups 1, 2 and 5 have none.
 
 Settings and firmware: [reference](docs/reference.md#btech-uv-pro).
 
@@ -120,7 +120,7 @@ Edit only `input/common/`:
 - **Idaho** EAS FM stations aren't in `fm_broadcast.csv` yet.
 - **Never import `OptionalSetting.CSV`**: it can corrupt the codeplug, and CPS's own export of it writes 0 for about half the settings. The JSON carries Optional Settings in `option.json` and `Cur_Opt_Ex.json`.
 - **CPS JSON import bugs** (the JSON dzcb writes has the right values): a zone that was longer before keeps its old last channels (42 zones on the 890, 14 on the 878, 2026-12-22); GPS roaming radii and minutes are lost; alert tone frequencies are lost. The CSVs in `csv/` are there for these. GPSRoaming and AlertTone are confirmed fixes. The zone CSV is **not confirmed yet**: run the check in step 3. If zones still show extra channels, delete all zones in CPS before importing.
-- **UV-Pro**: the CSVs haven't been imported into the radio yet. To confirm: the DCS form (`172N`), 10-character names, blank slots, and AM channels.
+- **UV-Pro**: the CSVs haven't been imported into the radio yet. To confirm: the DCS form (`172N`), 10-character names, the `Empty` fillers, and AM channels.
 - **CHIRP radios**: the CSVs load without errors in CHIRP's drivers for these radios, but haven't been uploaded to one.
 - **Backlog: more GMRS sources.** A myGMRS export (it covers Oregon and Idaho too).
 - **Backlog: RepeaterBook API and GPX.** The [API](https://www.repeaterbook.com/wiki/doku.php?id=api) has GMRS (`stype=gmrs`) but needs an approved token first, and responses can't be kept beyond the immediate job without written approval. [GPX](https://www.repeaterbook.com/wiki/doku.php?id=gpx) gives waypoints, which would supply the coordinates the GMRS export lacks; check an exported file for its fields.

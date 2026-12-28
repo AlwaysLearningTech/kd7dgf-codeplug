@@ -1,0 +1,7 @@
+Zone,Channel Name,Bandwidth,Power,RX Freq,TX Freq,CTCSS Decode,CTCSS Encode,TX Prohibit
+RX WA Ferries,WSF Deck 151.040,12.5K,Low,151.0400,151.0400,Off,Off,On
+RX WA Ferries,Mar-Ch13 156.650,25K,High,156.6500,156.6500,Off,Off,On
+RX WA Ferries,Mar-Ch14 156.700,25K,High,156.7000,156.7000,Off,Off,On
+RX WA Ferries,Mar-Ch5A 156.250,25K,High,156.2500,156.2500,Off,Off,On
+RX WA Ferries,Mar-Ch16 156.800,25K,High,156.8000,156.8000,Off,Off,On
+RX WA Ferries,Mar-Ch22 157.100,25K,High,157.1000,157.1000,Off,Off,On

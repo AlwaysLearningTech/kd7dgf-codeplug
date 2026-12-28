@@ -56,7 +56,25 @@ That keeps only the settings: the tables the build generates (channels except th
 | Seattle DMR+ | `Digital-Others__Seattle-DMR-Extra.csv`, DMR repeaters not in either feed, cross-checked against RadioID's repeater list (2026-12-16) |
 | RT-I5-N2S, RT-I90-W2E, RT-US2-W2E, RT-US12-W2E, RT-I82-W2E, RT-US395-N2S, RT-I84-W2E | Highway zones, `RT-<highway>-<direction>`, analog and DMR together: 2m-Call, pinned leads, the RepeaterBook highway export's wide-coverage FM repeaters in direction of travel (only in builds with website exports), and the PNWDigital sites for that highway from `Digital-Others__Corridors.csv` on the wide-area talkgroup (I-5 1 on I-5, Washington 1 elsewhere), FM and DMR together ordered by location in the direction of travel. US-12 and I-84 have no DMR sites yet. |
 | Ham Simplex, NOAA Wx, Beachnet | `k7abd/` |
-| RX NIFOG/MutAid, RX NPS Rainier, RX GMRS/FRS/MURS, RX Business, RX Marine, ACS - GMRS | receive only (TX Prohibit On) |
+| RX NIFOG/MutAid, RX NPS Rainier, RX GMRS/FRS/MURS, RX Business, RX Marine, RX WA Ferries, RX WA Amtrak, ACS - GMRS | receive only (TX Prohibit On) |
+
+### Listening on ferries and trains
+
+**RX WA Ferries.** `WSF Deck` is the deck-to-shore channel, listed as analog on [RadioReference](https://www.radioreference.com/db/aid/2299) (page dated October 2024). Bridges use marine 13 (ship to ship) and Seattle Traffic: 14 south of about Everett and Admiralty Inlet, 5A north of it ([33 CFR 161.12](https://www.law.cornell.edu/cfr/text/33/161.12)). 16 is distress and calling, 22 the Coast Guard. Ferry operations also has a talkgroup on WSDOT's [P25 trunked system](https://www.radioreference.com/db/sid/10705), which none of these radios can receive.
+
+**RX WA Amtrak.** Channels are named by host and AAR channel number, as crews say them. Trains talk to the dispatcher, and trackside detectors report, on the road channel of the line they're on:
+
+| Line | Road channel, in order |
+| --- | --- |
+| Cascades, Coast Starlight: Seattle to Portland | 70 to Tukwila, 87 to Tenino, 66 to Felida (north of Vancouver), 76 to Portland |
+| Cascades: Seattle to the border | 70 to Edmonds, 76 to White Rock BC |
+| Empire Builder: Seattle to Spokane | 70 to Edmonds, 76 to Everett, 66 to Latah Jct, 76 into Spokane |
+| Empire Builder: Portland to Spokane | 76 to Washougal, 87 to Pasco, 89 in Pasco, 70 to Latah Jct, 76 into Spokane |
+| Empire Builder: Spokane to Idaho | 76 to Sandpoint, then 54 |
+
+`BNSF54` is also maintenance of way, and switching in Spokane. `AMTK23` is Seattle station services, `AMTK45` Seattle mechanical, `AMTK62` switching in Portland and Spokane, `AMTK16` low-power handhelds at Portland station. Sources: On Track On Line ([Cascades](https://on-track-on-line.com/amtfreq-casc.shtml), [Empire Builder](https://on-track-on-line.com/amtfreq-bldr.shtml)) and [RadioReference](https://www.radioreference.com/db/aid/9298); BNSF's 2011 Northwest Division timetable has the same channels for the lines checked. No source covers the Point Defiance Bypass (Tacoma to Nisqually) separately.
+
+### GMRS
 
 GMRS/FRS channels are receive only on the ham radios: they are not Part 95 certified. The [GMRS radios](#chirp-radios) transmit on them.
 
@@ -154,6 +172,8 @@ input/
 Analog only: six groups of 30 channels, names of 10 characters. The build leaves out DMR and 1.25 m channels. A channel that is TX Prohibit in the CSVs or would transmit outside the amateur bands gets `tx_dis` on.
 
 - **Names** are the ACS code (`V01PSR`), data code plus kHz (`D03 144900`), or call sign and start of the city. Turn on the name + frequency display (firmware 0.9.3 and later).
+- **Unused slots** hold a receive-only channel named `Empty` (146.520, out of scans). HTCommander skips blank rows and closes the gap, which moved APRS out of slot 30.
+- **2m-Call is slot 29** of every region and highway file (the `End` column in `groups.csv`).
 - **APRS is slot 30 of every group.** HTCommander needs a channel named exactly `APRS`, and only sees it if it's in the group in use. It's out of scans and has busy channel lockout on.
 - **ACS DATA** isn't scanned.
 - **Zones too long for a group** are split: `R1-Seattle.csv`, `R1-Seattle-2.csv`.
@@ -167,7 +187,7 @@ HTCommander's guide says to restore a backup only to the same firmware version, 
 
 ### Scanning
 
-**Radio Settings > Scan List**: check the groups to scan, for example ACS RPT and KC VHF. `00.CURRENT` adds whichever group is in use; clear it to keep group 6 out.
+**Radio Settings > Scan List**: check the groups to scan, for example ACS RPT and the region you have loaded. `00.CURRENT` adds whichever group is in use; clear it to scan only the checked groups.
 
 ### APRS
 
