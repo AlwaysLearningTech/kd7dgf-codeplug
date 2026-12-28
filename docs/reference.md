@@ -193,7 +193,7 @@ HTCommander's guide says to restore a backup only to the same firmware version, 
 
 - Signaling format **APRS**, digital channel **APRS** (slot 30), digital mute on.
 - Path `WIDE1-1,WIDE2-1` (choose Customize).
-- Its own SSID: the 878 is KD7DGF-7, and two radios beaconing under one SSID make one jumping track.
+- SSID -7, the same as the other handhelds: only one is in use at a time.
 - Smart beaconing on; **Max Interval** (General Settings > Digital Mode, 0.9.2 and later) sets the longest time between beacons.
 
 ## CHIRP radios
